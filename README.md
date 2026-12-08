@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Toinen Kierros – käytettyjen golfpallojen verkkokauppa
 
-## Getting Started
+Next.js 16 · Supabase · Paytrail · Vercel
 
-First, run the development server:
+## Ominaisuudet
+- Mustavalkoinen, mobiili edellä suunniteltu kauppa: etusivu, suodatettava tuotelistaus, kattavat tuotesivut (kuntoluokka, tekniset tiedot, spin/lentorata/tunne -asteikot, puristus, säästö uuteen verrattuna, JSON-LD)
+- Pakkauskoot (variantit) omilla hinnoillaan ja varastosaldoillaan
+- Ostoskori (sivupaneeli) ja yhden sivun kassa, joka muistaa palaavan asiakkaan tiedot
+- Paytrail: maksutavat upotettuna omaan kassaan, Apple Pay ensimmäisenä Apple-laitteilla (natiivi Apple Pay -painike, jos Paytrail on aktivoinut sen)
+- Varaston varaus atomisesti tilausta luotaessa, vapautus perutuista / 45 min vanhoista maksamattomista tilauksista
+- ”Tilaa ilmoitus, kun taas saatavilla” – ilmoitukset lähtevät automaattisesti, kun saldo nousee nollasta
+- Ylläpito `/admin`: tuotteiden luonti/muokkaus/kopiointi, kuvien lataus, pikasaldomuokkaus, tilaukset ja lähetyskuittaus, ilmoitusjono
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Ympäristömuuttujat
+| Muuttuja | Kuvaus |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase-projektin URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key |
+| `SHOP_SERVER_KEY` | Palvelimen avain; sen SHA-256-tiiviste on taulussa `private.server_keys` |
+| `NEXT_PUBLIC_SITE_URL` | Kaupan julkinen osoite (Paytrailin paluu- ja callback-osoitteet) |
+| `PAYTRAIL_ACCOUNT_ID`, `PAYTRAIL_SECRET` | Paytrail-tunnukset (oletuksena julkiset testitunnukset) |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Sähköpostit (tilausvahvistus, lähetysilmoitus, saatavuusilmoitus) |
+| `ADMIN_NOTIFY_EMAIL` | Kopio uusista tilauksista ylläpidolle |
+| `VAT_PERCENT` | ALV-prosentti Paytrailin tuoteriveille (oletus 25.5) |
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Apple Pay
+1. Ota Apple Pay käyttöön Paytrailin kauppiaspaneelissa ja lisää verkkotunnus.
+2. Vahvistustiedosto tarjoillaan valmiiksi osoitteessa `/.well-known/apple-developer-merchantid-domain-association`.
+3. Natiivi Apple Pay -painike (ilman uudelleenohjausta) aktivoidaan pyytämällä Paytrailin tuelta; koodi tukee sitä automaattisesti (`customProviders.applepay`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Tietokanta
+`supabase/migrations/0001_schema.sql` (skeema, RLS, varausfunktiot, kuvat) ja `supabase/seed.sql` (esimerkkituotteet).
