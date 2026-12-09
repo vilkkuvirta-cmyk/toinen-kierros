@@ -103,7 +103,7 @@ export default async function ProductPage({ params }: Props) {
       <div className="mt-6 grid gap-10 md:grid-cols-2 lg:gap-16">
         <Gallery product={product} />
 
-        <div className="animate-rise">
+        <div className="">
           <div className="flex flex-wrap items-center gap-2">
             <GradeBadge grade={product.grade} size="md" />
             {save > 0 && <span className="rounded-full border border-ink px-3 py-1 text-sm font-semibold">−{save} % uuteen verrattuna</span>}

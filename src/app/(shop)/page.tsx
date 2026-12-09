@@ -18,7 +18,7 @@ export default async function Home() {
       {/* Hero */}
       <section className="relative overflow-hidden bg-ink text-white">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-[1.15fr_1fr] md:py-24">
-          <div className="animate-rise">
+          <div className="">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/60">Käytetyt golfpallot</p>
             <h1 className="mt-5 font-display text-6xl leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">
               Tour-pallot.<br /><em className="text-white/70">Toinen kierros.</em>
@@ -38,7 +38,7 @@ export default async function Home() {
           <div className="relative mx-auto aspect-square w-full max-w-md">
             <div className="absolute inset-[8%] rounded-full border border-white/10" />
             <div className="absolute inset-[22%] rounded-full border border-white/10" />
-            <Ball id="hero" grade="mint" size={420} className="relative h-auto w-full drop-shadow-[0_40px_60px_rgba(255,255,255,0.08)]" />
+            <Ball id="hero" grade="mint" size={420} className="relative mx-auto h-auto w-[82%] translate-y-[9%]" />
           </div>
         </div>
         <div className="border-t border-white/10">

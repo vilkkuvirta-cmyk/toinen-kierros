@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { handlePaymentResult, getOrderWithItems } from "@/lib/orders";
 import { euro } from "@/lib/format";
 import { ClearCart } from "@/components/ClearCart";
+import { emailConfigured } from "@/lib/email";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Kiitos tilauksesta", robots: { index: false } };
@@ -31,7 +32,7 @@ export default async function Kiitos({ searchParams }: { searchParams: Promise<R
       <p className="mt-4 text-lg text-muted">
         {pending
           ? "Maksusi on vielä vahvistumassa. Saat sähköpostin, kun tilaus on vahvistettu."
-          : <>Tilaus <strong className="text-ink">#{order.order_number}</strong> on vastaanotettu. Vahvistus on lähetetty osoitteeseen {order.email}. Pallot lähtevät 1–2 arkipäivän kuluessa.</>}
+          : <>Tilaus <strong className="text-ink">#{order.order_number}</strong> on vastaanotettu.{emailConfigured() ? ` Vahvistus on lähetetty osoitteeseen ${order.email}.` : ""} Pallot lähtevät 1–2 arkipäivän kuluessa.</>}
       </p>
       <div className="mt-10 rounded-3xl bg-soft p-6">
         <ul className="divide-y divide-line">

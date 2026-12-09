@@ -85,7 +85,7 @@ export function BuyBox({ product }: { product: Product }) {
 
       <div ref={mainRef} className="mt-6">
         {out ? (
-          <NotifyForm variantId={v.id} label={v.label} />
+          <NotifyForm key={v.id} variantId={v.id} label={v.label} />
         ) : (
           <div className="space-y-3">
             <div className="flex gap-3">
@@ -132,12 +132,11 @@ function NotifyForm({ variantId, label }: { variantId: string; label: string }) 
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("tk-customer") || "{}");
+      const e = saved.customer?.email ?? saved.email;
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (saved.email) setEmail(saved.email);
+      if (e) setEmail(e);
     } catch {}
   }, []);
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => setState("idle"), [variantId]);
 
   if (state === "done") {
     return (

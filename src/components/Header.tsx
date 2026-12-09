@@ -8,7 +8,7 @@ export function Header() {
   return (
     <>
       <div className="bg-ink text-white text-center text-xs tracking-wide py-2 px-4">
-        Ilmainen toimitus yli 59 € tilauksiin · Lähetys 1–2 arkipäivässä
+        Ilmainen toimitus yli 59 €<span className="hidden sm:inline"> tilauksiin</span> · Lähtee 1–2 arkipäivässä
       </div>
       <header className="sticky top-0 z-40 border-b border-line bg-white/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6">

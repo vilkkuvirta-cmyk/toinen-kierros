@@ -190,7 +190,7 @@ export function Checkout({ testMode }: { testMode: boolean }) {
           </form>
 
           {payment && (
-            <section ref={payRef} className="mt-10 scroll-mt-24 animate-rise">
+            <section ref={payRef} className="mt-10 scroll-mt-24">
               <h2 className="mb-1 text-xl font-semibold tracking-tight">4. Maksu</h2>
               <p className="mb-5 text-sm text-muted">Tilaus #{payment.orderNumber} · {euro(payment.total)} · Valitse maksutapa</p>
               <PaymentMethods data={payment} />
