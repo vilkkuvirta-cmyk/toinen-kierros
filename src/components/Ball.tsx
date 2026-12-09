@@ -68,7 +68,7 @@ export function Ball({ grade = "mint", size = 160, id, className = "" }: { grade
 
 export function BallCluster({ grade, id, className = "" }: { grade: Grade; id: string; className?: string }) {
   return (
-    <div className={`relative ${className}`}>
+    <div className={className || "relative"}>
       <Ball grade={grade} id={`${id}a`} size={120} className="absolute left-[10%] top-[36%] w-[38%] h-auto -rotate-12" />
       <Ball grade={grade} id={`${id}b`} size={120} className="absolute right-[10%] top-[34%] w-[36%] h-auto rotate-12" />
       <Ball grade={grade} id={`${id}c`} size={160} className="absolute left-1/2 top-[22%] w-[46%] h-auto -translate-x-1/2" />
