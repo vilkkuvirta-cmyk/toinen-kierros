@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Check, Minus, Plus, Zap } from "lucide-react";
 import { useCart } from "./cart";
 import { NotifyButton } from "./NotifyButton";
-import { StockDot } from "./StockDot";
+import { StockLabel } from "./StockDot";
 import { rainIntoCart } from "./cartRain";
 import { euro, perBall, savingsPct } from "@/lib/format";
 import type { Product } from "@/lib/types";
@@ -67,10 +67,13 @@ export function BuyBox({ product }: { product: Product }) {
                 <span className={`grid size-5 shrink-0 place-items-center rounded-full border-[1.5px] ${sel ? "border-ink" : "border-neutral-300"}`}>
                   {sel && <span className="size-2.5 rounded-full bg-ink" />}
                 </span>
-                <span className={`font-semibold ${x.stock === 0 ? "text-muted" : ""}`}>{x.label}</span>
-                <span className="mr-auto flex"><StockDot stock={x.stock} /></span>
+                {/* Puhelimessa varastotila on koon alla, jotta teksti mahtuu yhdelle riville */}
+                <span className="mr-auto flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+                  <span className={`font-semibold ${x.stock === 0 ? "text-muted" : ""}`}>{x.label}</span>
+                  <StockLabel stock={x.stock} />
+                </span>
                 {x.price_cents > 0 && (
-                  <span className="text-right">
+                  <span className="shrink-0 text-right">
                     <span className={`block font-semibold tabular-nums ${x.stock === 0 ? "text-muted" : ""}`}>{euro(x.price_cents)}</span>
                     <span className="block text-xs tabular-nums text-muted">{euro(perBall(x.price_cents, x.pack_size))}/pallo</span>
                   </span>
