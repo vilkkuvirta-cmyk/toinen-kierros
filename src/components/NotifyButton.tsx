@@ -29,7 +29,6 @@ export function NotifyButton({ product, variantId, look = "black" }: { product: 
 function NotifyDialog({ product, variantId, onClose }: { product: P; variantId?: string; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [email, setEmail] = useState(savedEmail);
-  const [size, setSize] = useState(variantId ?? "");
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState("");
 
@@ -46,7 +45,7 @@ function NotifyDialog({ product, variantId, onClose }: { product: P; variantId?:
       const res = await fetch("/api/restock", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email, product_id: product.id, variant_id: size || null }),
+        body: JSON.stringify({ email, product_id: product.id, variant_id: variantId ?? null }),
       });
       if (res.ok) return setState("done");
       setError((await res.json().catch(() => ({}))).error ?? "Jokin meni vikaan. Yritä uudelleen.");
@@ -56,7 +55,7 @@ function NotifyDialog({ product, variantId, onClose }: { product: P; variantId?:
     setState("idle");
   }
 
-  const label = product.variants.find((v) => v.id === size)?.label;
+  const label = product.variants.find((v) => v.id === variantId)?.label;
   return (
     <dialog
       ref={ref}
@@ -67,7 +66,7 @@ function NotifyDialog({ product, variantId, onClose }: { product: P; variantId?:
     >
       <div className="p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <div className="flex items-start justify-between gap-4">
-          <h2 className="text-xl font-semibold tracking-tight">{state === "done" ? "Ilmoitus tilattu" : "Ilmoitamme, kun palloa on taas"}</h2>
+          <h2 className="text-xl font-semibold tracking-tight">{state === "done" ? "Ilmoitus tilattu" : "Ilmoitamme, kun palloa on taas varastossa"}</h2>
           <button type="button" onClick={() => ref.current?.close()} className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-soft" aria-label="Sulje"><X className="size-5" /></button>
         </div>
         {state === "done" ? (
@@ -77,15 +76,7 @@ function NotifyDialog({ product, variantId, onClose }: { product: P; variantId?:
           </p>
         ) : (
           <form onSubmit={submit}>
-            <p className="mt-1 text-muted">{product.name}</p>
-            {product.variants.length > 1 && (
-              <div className="mt-5 flex flex-wrap gap-2" role="radiogroup" aria-label="Pakkauskoko">
-                {[{ id: "", label: "Mikä tahansa koko" }, ...product.variants].map((v) => (
-                  <button key={v.id} type="button" role="radio" aria-checked={size === v.id} onClick={() => setSize(v.id)}
-                    className={`h-11 rounded-full px-4 text-sm font-medium transition ${size === v.id ? "bg-ink text-white" : "border border-line hover:border-ink"}`}>{v.label}</button>
-                ))}
-              </div>
-            )}
+            <p className="mt-1 text-muted">{product.name}{label && ` · ${label}`}</p>
             <label className="mt-5 block">
               <span className="mb-1.5 block text-sm font-medium">Sähköposti</span>
               <input type="email" required autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)}
