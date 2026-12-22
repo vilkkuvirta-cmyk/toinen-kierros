@@ -6,7 +6,7 @@ import { GradeBadge } from "./GradeBadge";
 import { NotifyButton } from "./NotifyButton";
 import { ProductMedia } from "./ProductMedia";
 import { QuickAdd } from "./QuickAdd";
-import { StockBadge } from "./StockBadge";
+import { StockDot } from "./StockDot";
 
 export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
   const out = totalStock(product) === 0;
@@ -29,17 +29,14 @@ export function ProductCard({ product, priority = false }: { product: Product; p
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{product.brand}</p>
         <h3 className="mt-0.5 font-medium leading-snug">{product.model}</h3>
         {pb > 0 && (
-          <p className="mt-1 text-sm">
-            <span className="text-muted">alk.</span> <span className="font-semibold tabular-nums">{euro(pb)}</span><span className="text-muted">/pallo</span>
+          <p className="mt-1 flex items-center gap-1 text-sm">
+            <span className="text-muted">alk.</span> <span className="font-semibold tabular-nums">{euro(pb)}</span><span className="-ml-1 text-muted">/pallo</span>
+            {!out && <span className="ml-auto flex pr-1"><StockDot stock={Math.max(...product.variants.map((v) => v.stock))} /></span>}
           </p>
         )}
       </Link>
-      <div className="mt-auto px-1 pt-2.5">
-        {out ? (
-          <NotifyButton product={{ id: product.id, name: product.name, variants: product.variants.map(({ id, label }) => ({ id, label })) }} />
-        ) : (
-          <StockBadge stock={Math.max(...product.variants.map((v) => v.stock))} />
-        )}
+      <div className="mt-auto px-1 pt-2.5 empty:hidden">
+        {out && <NotifyButton product={{ id: product.id, name: product.name, variants: product.variants.map(({ id, label }) => ({ id, label })) }} />}
       </div>
     </article>
   );

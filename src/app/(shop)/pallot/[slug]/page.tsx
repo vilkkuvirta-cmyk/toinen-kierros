@@ -173,7 +173,7 @@ export default async function ProductPage({ params }: Props) {
           </div>
 
           <div className="mt-8 rounded-3xl bg-ink p-6 text-white">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/50">Laatuluokitus</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/50">Tämän tuotteen laatuluokitus</p>
             <div className="mt-3 flex items-center gap-3">
               <span className="text-2xl font-semibold">{g.short} · {g.label}</span>
               <span className="flex gap-1">

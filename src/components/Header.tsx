@@ -4,6 +4,7 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronDown, ShoppingBag } from "lucide-react";
 import { useCart } from "./cart";
+import { CART_BUTTON_ID } from "./cartRain";
 
 type Item = { href: string; name: string };
 
@@ -50,6 +51,7 @@ export function Header({ categories }: { categories: Item[] }) {
             <Link href="/#kuntoluokat" className="hover:opacity-60">Laatuluokat</Link>
           </nav>
           <button
+            id={CART_BUTTON_ID}
             onClick={() => setOpen(true)}
             className="relative ml-auto flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-white transition active:scale-95"
             aria-label={`Ostoskori, ${count} tuotetta`}

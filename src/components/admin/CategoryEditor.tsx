@@ -84,7 +84,7 @@ export function CategoryEditor({ category, items, others }: { category: Category
                 <span className="block text-sm font-semibold leading-snug">{category.is_all ? p.name.replace(/ – [^–]*$/, "") : p.model}</span>
                 <span className="text-xs text-muted">Varasto {p.stock} · Myyty {p.sold}{!p.is_published && " · piilotettu"}</span>
               </span>
-              <GradeBadge grade={p.grade} />
+              <GradeBadge grade={p.grade} plain />
               <button type="button" disabled={i === 0} onClick={() => reorder([p.id, ...view.items.filter((x) => x.id !== p.id).map((x) => x.id)])} className="grid size-11 shrink-0 place-items-center rounded-xl hover:bg-soft disabled:opacity-20" aria-label={`Siirrä ylimmäksi: ${p.name}`}><ArrowUpToLine className="size-4" /></button>
               {!category.is_all && (
                 <button type="button" onClick={() => run(() => removeFromCategory(category.id, p.id), { ...view, items: view.items.filter((x) => x.id !== p.id) }, `${p.name} poistettu kategoriasta`)} className="-ml-1 grid size-11 shrink-0 place-items-center rounded-xl hover:bg-soft" aria-label={`Poista kategoriasta: ${p.name}`}><X className="size-4" /></button>

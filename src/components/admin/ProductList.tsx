@@ -119,7 +119,7 @@ export function ProductList({ products, categories }: { products: ListProduct[];
                 {p.model}<span className="block text-xs font-normal text-muted">{p.brand}{!p.is_published && " · Piilotettu"}</span>
               </Link>
               {p.waiting > 0 && <Waiting n={p.waiting} />}
-              <GradeBadge grade={p.grade} />
+              <GradeBadge grade={p.grade} plain />
               <Link href={`/admin/tuotteet/${p.id}`} className="grid size-10 place-items-center rounded-xl hover:bg-soft" aria-label={`Muokkaa: ${p.name}`}><Pencil className="size-4" /></Link>
               <Link href={`/admin/tuotteet/uusi?pohja=${p.id}`} className="hidden size-10 place-items-center rounded-xl hover:bg-soft sm:grid" aria-label={`Kopioi: ${p.name}`}><Copy className="size-4" /></Link>
               <Link href={`/pallot/${p.slug}`} target="_blank" className="hidden size-10 place-items-center rounded-xl hover:bg-soft sm:grid" aria-label={`Avaa kaupassa: ${p.name}`}><ExternalLink className="size-4" /></Link>

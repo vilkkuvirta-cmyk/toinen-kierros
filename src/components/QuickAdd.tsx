@@ -2,9 +2,10 @@
 import { Plus, Check } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "./cart";
+import { rainIntoCart } from "./cartRain";
 import type { Product, Variant } from "@/lib/types";
 
-export function QuickAdd({ product, variant }: { product: Pick<Product, "id" | "slug" | "name" | "grade" | "images">; variant: Variant }) {
+export function QuickAdd({ product, variant }: { product: Pick<Product, "id" | "slug" | "name" | "grade" | "images" | "color">; variant: Variant }) {
   const { add } = useCart();
   const [done, setDone] = useState(false);
   return (
@@ -14,6 +15,7 @@ export function QuickAdd({ product, variant }: { product: Pick<Product, "id" | "
           variantId: variant.id, productId: product.id, slug: product.slug, name: product.name, label: variant.label,
           grade: product.grade, image: product.images[0] ?? null, priceCents: variant.price_cents, packSize: variant.pack_size, maxStock: variant.stock,
         }, 1, false);
+        rainIntoCart(product.color);
         setDone(true);
         setTimeout(() => setDone(false), 1400);
       }}

@@ -7,20 +7,19 @@ type P = Pick<Product, "id" | "name"> & { variants: { id: string; label: string 
 
 /**
  * Saatavuusilmoituksen tilaus.
- * black = koko tuote loppu, red = yksittäinen pakkauskoko loppu, compact = mobiilin ostopalkki.
+ * variantId annetaan, kun vain yksi pakkauskoko on loppu. compact = mobiilin ostopalkki.
  */
-export function NotifyButton({ product, variantId, look = "black" }: { product: P; variantId?: string; look?: "black" | "red" | "compact" }) {
+export function NotifyButton({ product, variantId, look = "black" }: { product: P; variantId?: string; look?: "black" | "compact" }) {
   const [open, setOpen] = useState(false);
   const cls = {
     black: "min-h-12 w-full rounded-2xl bg-ink px-4 py-3 text-sm leading-tight text-white hover:bg-neutral-800",
-    red: "min-h-12 w-full animate-glow glow-out rounded-xl bg-red-600 px-4 py-2.5 text-sm leading-tight text-white hover:bg-red-700",
     compact: "h-12 rounded-xl bg-ink px-5 text-sm text-white",
   }[look];
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={`flex items-center justify-center gap-2 font-semibold transition active:scale-[0.98] ${cls}`}>
         <Bell className={`size-4 shrink-0 ${look === "black" ? "hidden sm:block" : ""}`} />
-        {look === "black" ? "Tilaa ilmoitus kun palloa varastossa" : look === "red" ? "Tilaa ilmoitus sähköpostiisi, kun palloa taas saatavilla" : "Tilaa ilmoitus"}
+        {look === "black" ? "Tilaa ilmoitus kun palloa varastossa" : "Tilaa ilmoitus"}
       </button>
       {open && <NotifyDialog product={product} variantId={variantId} onClose={() => setOpen(false)} />}
     </>
