@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { ChevronRight, Truck, RotateCcw, CreditCard, Check } from "lucide-react";
 import { getProduct, loadCatalog, fromPrice, totalStock } from "@/lib/products";
 import { GRADES, GRADE_ORDER } from "@/lib/grades";
-import { euro, savingsPct } from "@/lib/format";
+import { euro, savingsPct, capitalize, splitModelYear } from "@/lib/format";
 import { GradeBadge } from "@/components/GradeBadge";
 import { Gallery } from "@/components/Gallery";
 import { BuyBox } from "@/components/BuyBox";
@@ -62,16 +62,17 @@ export default async function ProductPage({ params }: Props) {
   const pb = fromPrice(product);
   const save = savingsPct(pb, product.new_price_per_ball_cents);
 
+  const parts = splitModelYear(product.model);
   const specs: [string, string | number | null][] = [
     ["Merkki", product.brand],
-    ["Malli", product.model],
+    ["Malli", parts.model],
     ["Laatuluokitus", `${g.short} – ${g.label}`],
     ["Rakenne", product.construction_pieces ? `${product.construction_pieces}-osainen` : null],
     ["Kuori", product.cover_material],
     ["Puristus (compression)", product.compression],
     ["Kuoppien määrä", product.dimples],
-    ["Väri", product.color],
-    ["Mallivuosi", product.model_year],
+    ["Väri", product.color && capitalize(product.color)],
+    ["Vuosimalli", parts.year ?? product.model_year],
     ["Svingin nopeus", product.swing_speed],
     ["Sopii", product.player_level],
     ["Uutena (arvio)", product.new_price_per_ball_cents ? `${euro(product.new_price_per_ball_cents)}/pallo` : null],

@@ -223,7 +223,7 @@ export function ProductForm({ product, copy = false, categories, selected }: { p
                 </Label>
               ))}
               <Label t="Väri"><input className={input} value={f.color} onChange={(e) => set("color", e.target.value)} /></Label>
-              <Label t="Mallivuosi"><input className={input} inputMode="numeric" value={f.model_year} onChange={(e) => set("model_year", e.target.value)} placeholder="2023" /></Label>
+              <Label t="Vuosimalli"><input className={input} inputMode="numeric" value={f.model_year} onChange={(e) => set("model_year", e.target.value)} placeholder="2023" /></Label>
               <Label t="Uutena €/pallo" hint="Säästöprosentin laskentaan"><input className={input} inputMode="decimal" value={f.new_price} onChange={(e) => set("new_price", e.target.value)} placeholder="5,50" /></Label>
               <Label t="Svingin nopeus" className="col-span-2"><input className={input} value={f.swing_speed} onChange={(e) => set("swing_speed", e.target.value)} placeholder="Yli 150 km/h" /></Label>
               <Label t="Sopii pelaajalle" className="col-span-2"><input className={input} value={f.player_level} onChange={(e) => set("player_level", e.target.value)} placeholder="Matala tasoitus" /></Label>
