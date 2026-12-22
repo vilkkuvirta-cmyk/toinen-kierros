@@ -7,7 +7,9 @@ import { sendRestockNotifications } from "@/lib/restock";
 import { sendEmail, shippedEmail } from "@/lib/email";
 import { slugify } from "@/lib/format";
 import { SUPABASE_URL } from "@/lib/env";
-import type { Order } from "@/lib/types";
+import { readyText } from "@/data/descriptions";
+import { missingText } from "@/lib/texts";
+import type { Order, Product } from "@/lib/types";
 
 function refresh() {
   revalidatePath("/", "layout");
@@ -52,6 +54,46 @@ export async function saveImages(productIds: string[], images: string[]): Promis
   const { data, error } = await supabase.from("products").update({ images }).in("id", ids.data).select("id");
   if (!error && !data.length) return { ok: false, error: "Tuotetta ei löytynyt" };
   return done(error);
+}
+
+export async function saveTexts(id: string, short: string, long: string): Promise<Result> {
+  const { supabase } = await requireAdmin();
+  const parsed = z.object({ id: z.uuid(), short_description: z.string().trim().max(500), description: z.string().trim().max(10_000) }).safeParse({ id, short_description: short, description: long });
+  if (!parsed.success) return { ok: false, error: "Teksti on liian pitkä" };
+  const { id: pid, ...texts } = parsed.data;
+  const { data, error } = await supabase.from("products").update(texts).eq("id", pid).select("id");
+  if (!error && !data.length) return { ok: false, error: "Tuotetta ei löytynyt" };
+  return done(error);
+}
+
+/** Lisää valmiit tuotekuvaukset niihin tuotteisiin, joilta kuvaus puuttuu. Omia tekstejä ei korvata. */
+export async function addReadyTexts(): Promise<{ added: number; error?: string }> {
+  const { supabase } = await requireAdmin();
+  const { data, error } = await supabase.from("products").select("*").eq("is_published", true);
+  if (error) return { added: 0, error: error.message };
+  const todo = (data as Product[]).filter(missingText);
+  let added = 0;
+  let failed = "";
+  for (let i = 0; i < todo.length; i += 10) {
+    const results = await Promise.all(todo.slice(i, i + 10).map((p) => {
+      const t = readyText(p)!;
+      return supabase.from("products").update({
+        short_description: t.short,
+        description: t.description ?? "",
+        construction_pieces: p.construction_pieces ?? t.construction_pieces ?? null,
+        cover_material: p.cover_material ?? t.cover_material ?? null,
+        spin: p.spin ?? t.spin ?? null,
+        launch: p.launch ?? t.launch ?? null,
+        feel: p.feel ?? t.feel ?? null,
+      }).eq("id", p.id).select("id");
+    }));
+    for (const x of results) {
+      if (x.error) failed = x.error.message;
+      else added += x.data.length;
+    }
+  }
+  refresh();
+  return { added, error: failed || undefined };
 }
 
 // ───────────── Kategoriat ─────────────

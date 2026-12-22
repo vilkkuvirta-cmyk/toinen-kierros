@@ -22,9 +22,11 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getProduct((await params).slug);
   if (!p) return {};
+  const short = GRADES[p.grade].short;
+  const name = p.name.replace(` – ${short}`, "");
   return {
-    title: p.name,
-    description: fromPrice(p) ? `${p.short_description} Alk. ${euro(fromPrice(p))}/pallo.` : p.short_description,
+    title: `Käytetyt ${name}${/pallot$/i.test(name) ? "" : " golfpallot"} – Laatu ${short}`,
+    description: `${p.short_description} Laatu ${short}.${fromPrice(p) ? ` Alk. ${euro(fromPrice(p))}/pallo.` : ""}`,
     openGraph: { title: p.name, description: p.short_description, images: p.images[0] ? [p.images[0]] : undefined },
   };
 }
@@ -83,7 +85,7 @@ export default async function ProductPage({ params }: Props) {
     "@type": "Product",
     name: product.name,
     brand: { "@type": "Brand", name: product.brand },
-    description: product.description,
+    description: product.description || product.short_description,
     image: product.images,
     itemCondition: "https://schema.org/UsedCondition",
     offers: priced.length ? {

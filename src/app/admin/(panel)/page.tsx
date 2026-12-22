@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Plus, AlertTriangle } from "lucide-react";
 import { requireAdmin } from "@/lib/supabase/auth";
 import { euro } from "@/lib/format";
+import { ReadyTexts } from "@/components/admin/ReadyTexts";
+import { missingText } from "@/lib/texts";
 import { ProductList, type ListProduct } from "@/components/admin/ProductList";
 import { emailConfigured } from "@/lib/email";
 import { isPaytrailTestMode } from "@/lib/paytrail";
@@ -66,6 +68,7 @@ export default async function AdminHome() {
           <h1 className="text-2xl font-semibold tracking-tight">Tuotteet</h1>
           <Link href="/admin/tuotteet/uusi" className="flex h-11 items-center gap-1.5 rounded-xl bg-ink px-4 text-sm font-semibold text-white"><Plus className="size-4" /> Uusi tuote</Link>
         </div>
+        <div className="mb-4 empty:hidden"><ReadyTexts count={((products ?? []) as Product[]).filter((p) => p.is_published && missingText(p)).length} /></div>
         <ProductList products={list} categories={(categories ?? []) as Category[]} />
       </div>
     </div>
