@@ -1,4 +1,5 @@
-export type Grade = "mint" | "near_mint" | "good" | "practice";
+/** mint = 5A/4A, good = 3A, practice = 2A/1A */
+export type Grade = "mint" | "good" | "practice";
 export type Level = "matala" | "keskitaso" | "korkea";
 export type Feel = "pehmeä" | "keskitaso" | "kova";
 
@@ -44,6 +45,23 @@ export interface Product {
   created_at: string;
   updated_at: string;
   variants: Variant[];
+}
+
+export interface Category {
+  id: string;
+  slug: string;
+  name: string;
+  /** "Kaikki golfpallot": sisältää aina kaikki tuotteet */
+  is_all: boolean;
+  is_visible: boolean;
+  sort_mode: "auto" | "manual";
+  sort_order: number;
+}
+
+export interface ProductCategory {
+  product_id: string;
+  category_id: string;
+  position: number | null;
 }
 
 export interface Order {

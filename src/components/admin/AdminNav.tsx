@@ -4,8 +4,9 @@ import { usePathname } from "next/navigation";
 
 const LINKS = [
   ["/admin", "Tuotteet & varasto"],
+  ["/admin/kategoriat", "Kategoriat"],
   ["/admin/tilaukset", "Tilaukset"],
-  ["/admin/ilmoitukset", "Saatavuusilmoitukset"],
+  ["/admin/ilmoitukset", "Ilmoitukset"],
   ["/admin/asetukset", "Asetukset"],
 ] as const;
 

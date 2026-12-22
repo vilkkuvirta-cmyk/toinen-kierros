@@ -14,6 +14,8 @@
   --animate-rise: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-drawer: drawer 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-fade: fade 0.25s ease both;
+  --animate-glow: glow 2.4s ease-in-out infinite;
+  @keyframes glow { 0%, 100% { box-shadow: 0 0 5px 0 var(--glow); } 50% { box-shadow: 0 0 14px 2px var(--glow); } }
   @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
   @keyframes drawer { from { transform: translateX(100%); } to { transform: none; } }
   @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
@@ -35,3 +37,13 @@ body { background: var(--color-paper); color: var(--color-ink); }
   width: 100%;
   border-radius: 14px;
 }
+
+/* Varastotilan hehku */
+.glow-in { --glow: rgb(34 197 94 / 0.55); }
+.glow-low { --glow: rgb(234 179 8 / 0.6); }
+.glow-out { --glow: rgb(239 68 68 / 0.5); }
+@media (prefers-reduced-motion: reduce) {
+  .animate-glow { animation: none; box-shadow: 0 0 9px 1px var(--glow); }
+}
+
+dialog::backdrop { background: rgb(0 0 0 / 0.45); }

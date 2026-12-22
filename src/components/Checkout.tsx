@@ -37,7 +37,7 @@ export function Checkout({ testMode }: { testMode: boolean }) {
   if (ready && lines.length === 0 && !payment) {
     return (
       <div className="mx-auto flex max-w-md flex-col items-center px-4 py-24 text-center">
-        <Ball id="emptyk" grade="mint" size={110} />
+        <Ball grade="mint" size={110} />
         <h1 className="mt-6 font-display text-4xl">Ostoskori on tyhjä</h1>
         <Link href="/pallot" className="mt-6 rounded-full bg-ink px-7 py-3.5 font-semibold text-white">Selaa palloja</Link>
       </div>
@@ -91,7 +91,7 @@ export function Checkout({ testMode }: { testMode: boolean }) {
         {lines.map((l) => (
           <li key={l.variantId} className="flex items-center gap-4 py-4">
             <div className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-soft">
-              {l.image ? <Image src={l.image} alt="" fill sizes="64px" className="object-cover" /> : <Ball id={`k${l.variantId.slice(0, 5)}`} grade={l.grade as Grade} size={48} />}
+              {l.image ? <Image src={l.image} alt="" fill sizes="64px" className="object-cover" /> : <Ball grade={l.grade as Grade} size={48} />}
               <span className="absolute -right-0 -top-0 grid size-5 place-items-center rounded-bl-lg bg-ink text-[11px] font-semibold text-white">{l.quantity}</span>
             </div>
             <div className="min-w-0 flex-1">

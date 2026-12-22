@@ -2,21 +2,19 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { ArrowDown, ArrowUp, ImagePlus, Loader2, Plus, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, ImagePlus, Loader2, Plus, Trash2, X } from "lucide-react";
 import { saveProduct, deleteProduct, type ProductInput } from "@/app/admin/actions";
 import { browserClient } from "@/lib/supabase/browser";
 import { GRADES, GRADE_ORDER } from "@/lib/grades";
-import { slugify } from "@/lib/format";
-import type { Product } from "@/lib/types";
+import { slugify, toCents, toEur } from "@/lib/format";
+import type { Category, Product } from "@/lib/types";
 
-type V = { id?: string; label: string; pack_size: string; price: string; compare: string; stock: string; sku: string };
+type V = { id?: string; label: string; pack_size: string; price: string; compare: string; stock: string; stockWas?: number; sku: string };
 
-const toEur = (c: number | null | undefined) => (c == null ? "" : (c / 100).toFixed(2).replace(".", ","));
-const toCents = (s: string) => (s.trim() === "" ? null : Math.round(parseFloat(s.replace(",", ".").replace(/[^\d.]/g, "")) * 100));
 const num = (s: string) => (s.trim() === "" ? null : parseInt(s, 10));
 const str = (s: string) => (s.trim() === "" ? null : s.trim());
 
-const input = "h-11 w-full rounded-xl border border-line bg-white px-3.5 text-sm outline-none focus:border-ink";
+const input = "h-11 w-full rounded-xl border border-line bg-white px-3.5 text-base outline-none sm:text-sm focus:border-ink";
 const Label = ({ t, children, hint, className = "" }: { t: string; children: React.ReactNode; hint?: string; className?: string }) => (
   <label className={`block ${className}`}>
     <span className="mb-1.5 block text-sm font-medium">{t}</span>
@@ -25,7 +23,7 @@ const Label = ({ t, children, hint, className = "" }: { t: string; children: Rea
   </label>
 );
 
-export function ProductForm({ product, copy = false }: { product?: Product; copy?: boolean }) {
+export function ProductForm({ product, copy = false, categories, selected }: { product?: Product; copy?: boolean; categories: Category[]; selected: string[] }) {
   const router = useRouter();
   const isNew = !product || copy;
   const [f, setF] = useState(() => ({
@@ -51,14 +49,15 @@ export function ProductForm({ product, copy = false }: { product?: Product; copy
     new_price: toEur(product?.new_price_per_ball_cents),
     is_published: product?.is_published ?? true,
     featured: copy ? false : product?.featured ?? false,
-    sort_order: product?.sort_order?.toString() ?? "0",
+    sort_order: product?.sort_order?.toString() ?? "9999",
   }));
+  const [cats, setCats] = useState<string[]>(selected);
   const [features, setFeatures] = useState<string[]>(product?.features?.length ? product.features : [""]);
   const [images, setImages] = useState<string[]>(copy ? [] : product?.images ?? []);
   const [variants, setVariants] = useState<V[]>(
     product?.variants?.length
-      ? product.variants.map((v) => ({ id: copy ? undefined : v.id, label: v.label, pack_size: String(v.pack_size), price: toEur(v.price_cents), compare: toEur(v.compare_at_cents), stock: copy ? "0" : String(v.stock), sku: copy ? "" : v.sku ?? "" }))
-      : [{ label: "12 palloa", pack_size: "12", price: "", compare: "", stock: "0", sku: "" }],
+      ? product.variants.map((v) => ({ id: copy ? undefined : v.id, label: v.label, pack_size: String(v.pack_size), price: toEur(v.price_cents), compare: toEur(v.compare_at_cents), stock: copy ? "0" : String(v.stock), stockWas: copy ? undefined : v.stock, sku: copy ? "" : v.sku ?? "" }))
+      : ["25", "50"].map((n) => ({ label: `${n} kpl`, pack_size: n, price: "", compare: "", stock: "0", sku: "" })),
   );
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
@@ -90,6 +89,8 @@ export function ProductForm({ product, copy = false }: { product?: Product; copy
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(""); setOk("");
+    const cents = [f.new_price, ...variants.flatMap((v) => [v.price, v.compare])].map(toCents);
+    if (cents.some((c) => Number.isNaN(c))) return setError("Tarkista hinnat, esim. 29,90");
     const payload: ProductInput = {
       id: isNew ? undefined : product!.id,
       slug: f.slug || undefined,
@@ -100,10 +101,10 @@ export function ProductForm({ product, copy = false }: { product?: Product; copy
       color: f.color, model_year: num(f.model_year), dimples: num(f.dimples), swing_speed: str(f.swing_speed), player_level: str(f.player_level),
       new_price_per_ball_cents: toCents(f.new_price),
       features: features.map((x) => x.trim()).filter(Boolean),
-      images, is_published: f.is_published, featured: f.featured, sort_order: num(f.sort_order) ?? 0,
+      images, is_published: f.is_published, featured: f.featured, sort_order: num(f.sort_order) ?? 0, categories: cats,
       variants: variants.map((v) => ({
         id: v.id, label: v.label, pack_size: num(v.pack_size) ?? 1, price_cents: toCents(v.price) ?? 0,
-        compare_at_cents: toCents(v.compare), stock: num(v.stock) ?? 0, sku: str(v.sku),
+        compare_at_cents: toCents(v.compare), stock: num(v.stock) ?? 0, stock_was: v.stockWas, sku: str(v.sku),
       })),
     };
     start(async () => {
@@ -131,19 +132,20 @@ export function ProductForm({ product, copy = false }: { product?: Product; copy
           <section className={card}>
             <h2 className={h2}>Perustiedot</h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Label t="Merkki"><input className={input} required value={f.brand} onChange={(e) => { set("brand", e.target.value); if (isNew) set("name", `${e.target.value} ${f.model} – ${GRADES[f.grade].label}`.trim()); }} placeholder="Titleist" list="brands" /></Label>
-              <Label t="Malli"><input className={input} required value={f.model} onChange={(e) => { set("model", e.target.value); if (isNew) set("name", `${f.brand} ${e.target.value} – ${GRADES[f.grade].label}`.trim()); }} placeholder="Pro V1" /></Label>
+              <Label t="Merkki"><input className={input} required value={f.brand} onChange={(e) => { set("brand", e.target.value); if (isNew) set("name", `${e.target.value} ${f.model} – ${GRADES[f.grade].short}`.trim()); }} placeholder="Titleist" list="brands" /></Label>
+              <Label t="Malli"><input className={input} required value={f.model} onChange={(e) => { set("model", e.target.value); if (isNew) set("name", `${f.brand} ${e.target.value} – ${GRADES[f.grade].short}`.trim()); }} placeholder="Pro V1" /></Label>
               <Label t="Tuotteen nimi" className="sm:col-span-2"><input className={input} required value={f.name} onChange={(e) => set("name", e.target.value)} /></Label>
-              <Label t="Kuntoluokka" className="sm:col-span-2">
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="sm:col-span-2">
+                <span className="mb-1.5 block text-sm font-medium">Laatuluokitus</span>
+                <div className="grid grid-cols-3 gap-2">
                   {GRADE_ORDER.map((g) => (
-                    <button type="button" key={g} onClick={() => { set("grade", g); if (isNew && f.brand) set("name", `${f.brand} ${f.model} – ${GRADES[g].label}`.trim()); }}
+                    <button type="button" key={g} onClick={() => { set("grade", g); if (isNew && f.brand) set("name", `${f.brand} ${f.model} – ${GRADES[g].short}`.trim()); }}
                       className={`rounded-xl border-[1.5px] px-3 py-2.5 text-left text-sm ${f.grade === g ? "border-ink bg-soft" : "border-line"}`}>
-                      <span className="font-semibold">{GRADES[g].label}</span> <span className="text-muted">{GRADES[g].short}</span>
+                      <span className="block font-semibold">{GRADES[g].short}</span> <span className="text-xs text-muted">{GRADES[g].label}</span>
                     </button>
                   ))}
                 </div>
-              </Label>
+              </div>
               <Label t="URL-osoite (slug)" hint={`/pallot/${f.slug || slugify(f.name) || "…"}`} className="sm:col-span-2"><input className={input} value={f.slug} onChange={(e) => set("slug", e.target.value)} placeholder="Luodaan nimestä automaattisesti" /></Label>
             </div>
             <datalist id="brands">{["Titleist", "Callaway", "TaylorMade", "Srixon", "Bridgestone", "Mizuno", "Wilson", "Vice", "Kirkland", "Sekalaiset"].map((b) => <option key={b} value={b} />)}</datalist>
@@ -175,9 +177,9 @@ export function ProductForm({ product, copy = false }: { product?: Product; copy
             <div className="space-y-3">
               {variants.map((v, i) => (
                 <div key={i} className="grid grid-cols-2 gap-2.5 rounded-xl border border-line p-3 sm:grid-cols-[1.3fr_0.7fr_1fr_1fr_0.8fr_auto]">
-                  <Label t="Nimi"><input className={input} required value={v.label} onChange={(e) => setV(i, { label: e.target.value })} placeholder="12 palloa" /></Label>
-                  <Label t="Kpl"><input className={input} required inputMode="numeric" value={v.pack_size} onChange={(e) => setV(i, { pack_size: e.target.value, label: v.label.match(/^\d+ palloa$/) || !v.label ? `${e.target.value} palloa` : v.label })} /></Label>
-                  <Label t="Hinta €"><input className={input} required inputMode="decimal" value={v.price} onChange={(e) => setV(i, { price: e.target.value })} placeholder="29,90" /></Label>
+                  <Label t="Nimi"><input className={input} required value={v.label} onChange={(e) => setV(i, { label: e.target.value })} placeholder="25 kpl" /></Label>
+                  <Label t="Kpl"><input className={input} required inputMode="numeric" value={v.pack_size} onChange={(e) => setV(i, { pack_size: e.target.value, label: v.label.match(/^\d* ?(kpl|palloa)$/) || !v.label ? `${e.target.value} kpl` : v.label })} /></Label>
+                  <Label t="Hinta €"><input className={input} inputMode="decimal" value={v.price} onChange={(e) => setV(i, { price: e.target.value })} placeholder="29,90" /></Label>
                   <Label t="Ovh. € (valinn.)"><input className={input} inputMode="decimal" value={v.compare} onChange={(e) => setV(i, { compare: e.target.value })} /></Label>
                   <Label t="Saldo"><input className={input} required inputMode="numeric" value={v.stock} onChange={(e) => setV(i, { stock: e.target.value })} /></Label>
                   <div className="flex items-end">
@@ -186,13 +188,29 @@ export function ProductForm({ product, copy = false }: { product?: Product; copy
                   <Label t="SKU" className="col-span-2 sm:col-span-6"><input className={input} value={v.sku} onChange={(e) => setV(i, { sku: e.target.value })} placeholder="Valinnainen tuotekoodi" /></Label>
                 </div>
               ))}
-              <button type="button" onClick={() => setVariants((vs) => [...vs, { label: "24 palloa", pack_size: "24", price: "", compare: "", stock: "0", sku: "" }])} className="flex items-center gap-1.5 text-sm font-medium"><Plus className="size-4" /> Lisää pakkauskoko</button>
-              <p className="text-xs text-muted">Kun saldo nousee nollasta, saatavuusilmoitukset lähtevät automaattisesti tallennettaessa.</p>
+              <button type="button" onClick={() => setVariants((vs) => [...vs, { label: "100 kpl", pack_size: "100", price: "", compare: "", stock: "0", sku: "" }])} className="flex items-center gap-1.5 text-sm font-medium"><Plus className="size-4" /> Lisää pakkauskoko</button>
+              <p className="text-xs text-muted">Ilman hintaa pakkaus näkyy kaupassa loppuneena. Kun hinta ja saldo ovat kunnossa, saatavuusilmoitukset lähtevät tallennettaessa.</p>
             </div>
           </section>
         </div>
 
         <div className="space-y-5">
+          <section className={card}>
+            <h2 className={h2}>Kategoriat</h2>
+            <div className="flex flex-wrap gap-2">
+              {categories.map((c) => {
+                const on = cats.includes(c.id);
+                return (
+                  <button type="button" key={c.id} aria-pressed={on} onClick={() => setCats((x) => (on ? x.filter((y) => y !== c.id) : [...x, c.id]))}
+                    className={`flex h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-medium ${on ? "border-ink bg-ink text-white" : "border-line"}`}>
+                    {on && <Check className="size-4" />}{c.name}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-3 text-xs text-muted">Tuote voi olla monessa kategoriassa. Se näkyy aina myös kohdassa Kaikki golfpallot.</p>
+          </section>
+
           <section className={card}>
             <h2 className={h2}>Kuvat</h2>
             <div className="grid grid-cols-3 gap-2">
@@ -200,7 +218,7 @@ export function ProductForm({ product, copy = false }: { product?: Product; copy
                 <div key={src} className="group relative aspect-square overflow-hidden rounded-xl bg-soft">
                   <Image src={src} alt="" fill sizes="120px" className="object-cover" />
                   {i === 0 && <span className="absolute left-1.5 top-1.5 rounded-full bg-ink px-2 py-0.5 text-[10px] font-semibold text-white">Pääkuva</span>}
-                  <div className="absolute inset-x-1 bottom-1 flex justify-center gap-1 opacity-0 transition group-hover:opacity-100">
+                  <div className="absolute inset-x-1 bottom-1 flex justify-center gap-1 transition sm:opacity-0 sm:group-hover:opacity-100">
                     <button type="button" disabled={i === 0} onClick={() => setImages((im) => { const a = [...im]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; return a; })} className="grid size-7 place-items-center rounded-lg bg-white disabled:opacity-30"><ArrowUp className="size-3.5 -rotate-90" /></button>
                     <button type="button" disabled={i === images.length - 1} onClick={() => setImages((im) => { const a = [...im]; [a[i + 1], a[i]] = [a[i], a[i + 1]]; return a; })} className="grid size-7 place-items-center rounded-lg bg-white disabled:opacity-30"><ArrowDown className="size-3.5 -rotate-90" /></button>
                     <button type="button" onClick={() => setImages((im) => im.filter((x) => x !== src))} className="grid size-7 place-items-center rounded-lg bg-white"><X className="size-3.5" /></button>
@@ -244,7 +262,6 @@ export function ProductForm({ product, copy = false }: { product?: Product; copy
             <div className="space-y-3 text-sm">
               <label className="flex items-center gap-3"><input type="checkbox" className="size-5 accent-black" checked={f.is_published} onChange={(e) => set("is_published", e.target.checked)} /> Näkyy kaupassa</label>
               <label className="flex items-center gap-3"><input type="checkbox" className="size-5 accent-black" checked={f.featured} onChange={(e) => set("featured", e.target.checked)} /> Nosta etusivun suosituimpiin</label>
-              <Label t="Järjestys" hint="Pienempi näkyy ensin"><input className={input} inputMode="numeric" value={f.sort_order} onChange={(e) => set("sort_order", e.target.value)} /></Label>
             </div>
           </section>
 

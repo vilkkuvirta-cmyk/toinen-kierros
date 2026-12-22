@@ -27,7 +27,7 @@ function Login() {
           router.refresh();
         }}
       >
-        <p className="text-xs font-bold tracking-[0.18em]">TOINEN KIERROS</p>
+        <p className="text-xs font-bold tracking-[0.18em]">MULLIKAANI</p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">Ylläpito</h1>
         <label className="mt-6 block text-sm font-medium">Sähköposti
           <input type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1.5 h-12 w-full rounded-xl border border-line px-4 outline-none focus:border-ink" />

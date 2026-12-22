@@ -15,7 +15,7 @@ export default async function Notifications() {
   const open = rows.filter((r) => !r.notified_at);
   const groups = new Map<string, Row[]>();
   open.forEach((r) => {
-    const k = `${r.products?.name} · ${r.variants?.label}`;
+    const k = `${r.products?.name} · ${r.variants?.label ?? "mikä tahansa koko"}`;
     groups.set(k, [...(groups.get(k) ?? []), r]);
   });
 
@@ -24,7 +24,7 @@ export default async function Notifications() {
       <div className="flex flex-wrap items-center gap-3">
         <div className="mr-auto">
           <h1 className="text-2xl font-semibold tracking-tight">Saatavuusilmoitukset</h1>
-          <p className="mt-1 text-sm text-muted">Ilmoitus lähtee automaattisesti, kun pakkauksen saldo nousee nollasta. Jokainen asiakas saa yhden viestin.</p>
+          <p className="mt-1 text-sm text-muted">Ilmoitus lähtee automaattisesti, kun pakkauksella on taas saldoa ja hinta. Jokainen asiakas saa yhden viestin.</p>
         </div>
         <RetryButton disabled={!emailConfigured()} />
       </div>
@@ -38,7 +38,7 @@ export default async function Notifications() {
                 <p className="font-semibold">{k}</p>
                 <span className="text-2xl font-semibold tabular-nums">{list.length}</span>
               </div>
-              <p className="mt-1 text-xs text-muted">Varastossa nyt: {list[0].variants?.stock ?? 0}</p>
+              {list[0].variants && <p className="mt-1 text-xs text-muted">Varastossa nyt: {list[0].variants.stock}</p>}
               <p className="mt-3 line-clamp-3 text-sm text-muted">{list.map((r) => r.email).join(", ")}</p>
             </div>
           ))}
@@ -52,7 +52,7 @@ export default async function Notifications() {
           {rows.filter((r) => r.notified_at).slice(0, 100).map((r) => (
             <div key={r.id} className="flex flex-wrap justify-between gap-2 px-5 py-3">
               <span>{r.email}</span>
-              <span className="text-muted">{r.products?.name} · {r.variants?.label}</span>
+              <span className="text-muted">{r.products?.name} · {r.variants?.label ?? "mikä tahansa koko"}</span>
               <span className="text-muted">{dateFi(r.notified_at!)}</span>
             </div>
           ))}

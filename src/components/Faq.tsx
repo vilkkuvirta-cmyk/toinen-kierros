@@ -2,7 +2,7 @@ import { Plus } from "lucide-react";
 
 export const FAQ = [
   ["Mistä pallot tulevat?", "Pallot kerätään golfkenttien vesiesteistä ja rough-alueilta yhteistyössä kenttien kanssa. Jokainen pallo pestään, lajitellaan merkin ja mallin mukaan ja tarkastetaan käsin ennen myyntiä."],
-  ["Lentävätkö käytetyt pallot yhtä hyvin kuin uudet?", "Mint- ja Near Mint -luokan pallot käyttäytyvät käytännössä kuin uudet. Pallot eivät ole uusittuja (refinished) – emme maalaa tai hio kuorta, joten lento-ominaisuudet säilyvät alkuperäisinä."],
+  ["Lentävätkö käytetyt pallot yhtä hyvin kuin uudet?", "5A/4A-luokan pallot käyttäytyvät käytännössä kuin uudet. Pallot eivät ole uusittuja (refinished) – emme maalaa tai hio kuorta, joten lento-ominaisuudet säilyvät alkuperäisinä."],
   ["Miten nopeasti tilaus lähtee?", "Lähetämme tilaukset 1–2 arkipäivän kuluessa. Toimitus pakettiautomaattiin tai noutopisteeseen kestää yleensä 1–3 arkipäivää."],
   ["Voinko palauttaa pallot?", "Kyllä. Avaamattomilla ja käyttämättömillä palloilla on 14 päivän palautusoikeus. Jos pallojen kunto ei vastaa kuntoluokkaa, korvaamme ne veloituksetta."],
   ["Miten voin maksaa?", "Maksut käsittelee Paytrail: Apple Pay, MobilePay, kaikki suomalaiset verkkopankit, Visa, Mastercard sekä lasku ja osamaksu (esim. Klarna)."],

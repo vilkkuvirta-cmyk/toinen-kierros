@@ -38,7 +38,7 @@ export function CartDrawer() {
 
         {lines.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-            <Ball id="empty" grade="mint" size={96} />
+            <Ball grade="mint" size={96} />
             <p className="text-lg font-medium">Ostoskorisi on tyhjä</p>
             <Link href="/pallot" onClick={() => setOpen(false)} className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white">Selaa palloja</Link>
           </div>
@@ -55,7 +55,7 @@ export function CartDrawer() {
               {lines.map((l) => (
                 <li key={l.variantId} className="flex gap-4 py-4">
                   <Link href={`/pallot/${l.slug}`} onClick={() => setOpen(false)} className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-soft grid place-items-center">
-                    {l.image ? <Image src={l.image} alt="" fill sizes="80px" className="object-cover" /> : <Ball id={l.variantId.slice(0, 6)} grade={l.grade as Grade} size={60} />}
+                    {l.image ? <Image src={l.image} alt="" fill sizes="80px" className="object-cover" /> : <Ball grade={l.grade as Grade} size={60} />}
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex justify-between gap-2">

@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Bell, Check, Minus, Plus, Zap } from "lucide-react";
+import { Check, Minus, Plus, Zap } from "lucide-react";
 import { useCart } from "./cart";
+import { NotifyButton } from "./NotifyButton";
+import { StockBadge } from "./StockBadge";
 import { euro, perBall, savingsPct } from "@/lib/format";
 import type { Product } from "@/lib/types";
 
@@ -12,7 +14,7 @@ export function BuyBox({ product }: { product: Product }) {
   const { add } = useCart();
   const initial = useMemo(() => {
     const fromUrl = product.variants.find((v) => v.id === sp.get("v"));
-    return fromUrl ?? product.variants.find((v) => v.stock > 0) ?? product.variants[0];
+    return (fromUrl?.stock ? fromUrl : undefined) ?? product.variants.find((v) => v.stock > 0) ?? product.variants[0];
   }, [product.variants, sp]);
   const [vid, setVid] = useState(initial?.id);
   const [qty, setQty] = useState(1);
@@ -51,41 +53,57 @@ export function BuyBox({ product }: { product: Product }) {
   return (
     <div>
       <fieldset>
-        <legend className="mb-3 text-sm font-semibold">Pakkauskoko</legend>
+        <legend className="mb-3 text-sm font-semibold">Valitse määrä</legend>
         <div className="grid gap-2.5">
           {product.variants.map((x) => {
-            const sel = x.id === v.id;
-            const xpb = perBall(x.price_cents, x.pack_size);
+            const sel = !out && x.id === v.id;
+            const price = x.price_cents > 0 && (
+              <span className="text-right">
+                <span className={`block font-semibold tabular-nums ${x.stock === 0 ? "text-muted" : ""}`}>{euro(x.price_cents)}</span>
+                <span className="block text-xs tabular-nums text-muted">{euro(perBall(x.price_cents, x.pack_size))}/pallo</span>
+              </span>
+            );
+            if (x.stock === 0) {
+              return (
+                <div key={x.id} className="rounded-2xl border-[1.5px] border-line p-3">
+                  <div className="flex items-center justify-between gap-4 px-1 pb-3">
+                    <span className="font-semibold text-muted">{x.label}</span>
+                    {price}
+                  </div>
+                  <NotifyButton look="red" product={product} variantId={x.id} />
+                </div>
+              );
+            }
             return (
-              <label key={x.id} className={`relative flex cursor-pointer items-center gap-4 rounded-2xl border-[1.5px] px-4 py-3.5 transition ${sel ? "border-ink bg-soft" : "border-line hover:border-neutral-400"}`}>
+              <label key={x.id} className={`relative flex cursor-pointer items-center gap-3 rounded-2xl border-[1.5px] px-4 py-3.5 transition focus-within:ring-2 focus-within:ring-ink/30 ${sel ? "border-ink bg-soft" : "border-line hover:border-neutral-400"}`}>
                 <input type="radio" name="variant" value={x.id} checked={sel} onChange={() => { setVid(x.id); setQty(1); }} className="sr-only" />
                 <span className={`grid size-5 shrink-0 place-items-center rounded-full border-[1.5px] ${sel ? "border-ink" : "border-neutral-300"}`}>
                   {sel && <span className="size-2.5 rounded-full bg-ink" />}
                 </span>
-                <span className="flex-1">
-                  <span className="block font-semibold">{x.label}</span>
-                  <span className="text-sm text-muted">
-                    {x.stock === 0 ? "Loppu varastosta" : x.stock <= 3 ? `Vain ${x.stock} jäljellä` : "Varastossa"} · {euro(xpb)}/pallo
-                  </span>
-                </span>
-                <span className={`text-right font-semibold tabular-nums ${x.stock === 0 ? "text-muted line-through decoration-1" : ""}`}>{euro(x.price_cents)}</span>
+                <span className="font-semibold">{x.label}</span>
+                <span className="mr-auto"><StockBadge stock={x.stock} /></span>
+                {price}
               </label>
             );
           })}
         </div>
       </fieldset>
 
-      <div className="mt-6 flex items-baseline gap-3">
-        <span className="text-4xl font-semibold tracking-tight tabular-nums">{euro(v.price_cents * qty)}</span>
-        {v.compare_at_cents && <span className="text-lg text-muted line-through tabular-nums">{euro(v.compare_at_cents * qty)}</span>}
-      </div>
-      <p className="mt-1 text-sm text-muted">
-        {euro(pb)}/pallo{save > 0 && <> · <strong className="text-ink">säästät {save} %</strong> uuteen verrattuna</>} · sis. ALV
-      </p>
+      {!out && (
+        <>
+          <div className="mt-6 flex items-baseline gap-3">
+            <span className="text-4xl font-semibold tracking-tight tabular-nums">{euro(v.price_cents * qty)}</span>
+            {v.compare_at_cents && <span className="text-lg text-muted line-through tabular-nums">{euro(v.compare_at_cents * qty)}</span>}
+          </div>
+          <p className="mt-1 text-sm text-muted">
+            {euro(pb)}/pallo{save > 0 && <> · <strong className="text-ink">säästät {save} %</strong> uuteen verrattuna</>} · sis. ALV
+          </p>
+        </>
+      )}
 
       <div ref={mainRef} className="mt-6">
         {out ? (
-          <NotifyForm key={v.id} variantId={v.id} label={v.label} />
+          <NotifyButton product={product} />
         ) : (
           <div className="space-y-3">
             <div className="flex gap-3">
@@ -110,63 +128,16 @@ export function BuyBox({ product }: { product: Product }) {
       <div className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl transition-transform duration-300 md:hidden ${showSticky ? "translate-y-0" : "translate-y-full"}`}>
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">{product.model} · {v.label}</p>
-            <p className="text-sm tabular-nums text-muted">{euro(v.price_cents)}</p>
+            <p className="truncate text-sm font-semibold">{product.model}{!out && ` · ${v.label}`}</p>
+            <p className="text-sm tabular-nums text-muted">{out ? "Loppu varastosta" : euro(v.price_cents)}</p>
           </div>
           {out ? (
-            <button onClick={() => mainRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })} className="flex h-12 items-center gap-2 rounded-xl bg-ink px-5 text-sm font-semibold text-white"><Bell className="size-4" /> Ilmoita</button>
+            <NotifyButton look="compact" product={product} />
           ) : (
             <button onClick={buyNow} className="flex h-12 items-center gap-2 rounded-xl bg-ink px-6 text-sm font-semibold text-white"><Zap className="size-4" /> Osta nyt</button>
           )}
         </div>
       </div>
     </div>
-  );
-}
-
-function NotifyForm({ variantId, label }: { variantId: string; label: string }) {
-  const [email, setEmail] = useState("");
-  const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
-  const [msg, setMsg] = useState("");
-
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem("tk-customer") || "{}");
-      const e = saved.customer?.email ?? saved.email;
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (e) setEmail(e);
-    } catch {}
-  }, []);
-
-  if (state === "done") {
-    return (
-      <div className="rounded-2xl bg-ink p-5 text-white">
-        <p className="flex items-center gap-2 font-semibold"><Check className="size-5" /> Ilmoitus tilattu</p>
-        <p className="mt-1 text-sm text-white/70">Lähetämme viestin osoitteeseen {email} heti, kun {label} on taas saatavilla.</p>
-      </div>
-    );
-  }
-  return (
-    <form
-      className="rounded-2xl border-[1.5px] border-ink p-5"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        setState("sending");
-        const res = await fetch("/api/restock", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, variant_id: variantId }) });
-        if (res.ok) setState("done");
-        else { setState("error"); setMsg((await res.json().catch(() => ({}))).error ?? "Jokin meni vikaan."); }
-      }}
-    >
-      <p className="flex items-center gap-2 font-semibold"><Bell className="size-4" /> Tilaa ilmoitus, kun taas saatavilla</p>
-      <p className="mt-1 text-sm text-muted">{label} on loppunut. Saat sähköpostin heti, kun sitä tulee lisää.</p>
-      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-        <input type="email" required autoComplete="email" inputMode="email" placeholder="sähköposti@esimerkki.fi" value={email} onChange={(e) => setEmail(e.target.value)}
-          className="h-13 flex-1 rounded-xl border border-line bg-white px-4 text-base outline-none focus:border-ink" />
-        <button disabled={state === "sending"} className="h-13 rounded-xl bg-ink px-6 font-semibold text-white disabled:opacity-60">
-          {state === "sending" ? "Tilataan…" : "Ilmoita minulle"}
-        </button>
-      </div>
-      {state === "error" && <p className="mt-2 text-sm font-medium">{msg}</p>}
-    </form>
   );
 }

@@ -1,15 +1,17 @@
-# Toinen Kierros – käytettyjen golfpallojen verkkokauppa
+# Mullikaani – käytettyjen golfpallojen verkkokauppa
 
 Next.js 16 · Supabase · Paytrail · Vercel
 
 ## Ominaisuudet
-- Mustavalkoinen, mobiili edellä suunniteltu kauppa: etusivu, suodatettava tuotelistaus, kattavat tuotesivut (kuntoluokka, tekniset tiedot, spin/lentorata/tunne -asteikot, puristus, säästö uuteen verrattuna, JSON-LD)
+- Mustavalkoinen, mobiili edellä suunniteltu kauppa: etusivu, kategoriasivut (`/kategoria/…`), kattavat tuotesivut (laatuluokitus 5A/4A, 3A tai 2A/1A, tekniset tiedot, spin/lentorata/tunne -asteikot, puristus, säästö uuteen verrattuna, JSON-LD)
 - Pakkauskoot (variantit) omilla hinnoillaan ja varastosaldoillaan
 - Ostoskori (sivupaneeli) ja yhden sivun kassa, joka muistaa palaavan asiakkaan tiedot
 - Paytrail: maksutavat upotettuna omaan kassaan, Apple Pay ensimmäisenä Apple-laitteilla (natiivi Apple Pay -painike, jos Paytrail on aktivoinut sen)
 - Varaston varaus atomisesti tilausta luotaessa, vapautus perutuista / 45 min vanhoista maksamattomista tilauksista
 - ”Tilaa ilmoitus, kun taas saatavilla” – ilmoitukset lähtevät automaattisesti, kun saldo nousee nollasta
-- Ylläpito `/admin`: tuotteiden luonti/muokkaus/kopiointi, kuvien lataus, pikasaldomuokkaus, tilaukset ja lähetyskuittaus, ilmoitusjono
+- Kategorian järjestys: automaattinen (myydyimmät ensin, sitten varastossa olevat) tai oma, raahaamalla tallennettu
+- Varastotila pakkauskoittain: vihreä vähintään 10, keltainen alle 10, punainen 0 (raja: `src/lib/stock.ts`). Ilman hintaa pakkausta ei voi ostaa.
+- Ylläpito `/admin`: hinnat ja saldot suoraan tuotelistalta, kategoriat ja raahaus myös puhelimella, tuotteiden luonti/muokkaus/kopiointi, kuvien lataus, tilaukset ja lähetyskuittaus, ilmoitusjono
 
 ## Ympäristömuuttujat
 | Muuttuja | Kuvaus |
@@ -29,4 +31,4 @@ Next.js 16 · Supabase · Paytrail · Vercel
 3. Natiivi Apple Pay -painike (ilman uudelleenohjausta) aktivoidaan pyytämällä Paytrailin tuelta; koodi tukee sitä automaattisesti (`customProviders.applepay`).
 
 ## Tietokanta
-`supabase/migrations/0001_schema.sql` (skeema, RLS, varausfunktiot, kuvat) ja `supabase/seed.sql` (esimerkkituotteet).
+`supabase/migrations/0001_schema.sql` (skeema, RLS, varausfunktiot, kuvat) `0002_categories.sql` (kategoriat, järjestys, laatuluokat, ilmoitukset), `supabase/tuotteet.sql` (142 tuotetta ja 12 kategoriaa) ja `supabase/seed.sql` (vanhat esimerkkituotteet).

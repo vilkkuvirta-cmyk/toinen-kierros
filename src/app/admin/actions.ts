@@ -12,15 +12,83 @@ function refresh() {
   revalidatePath("/", "layout");
 }
 
-export async function setStock(variantId: string, stock: number) {
+const ChangesSchema = z.array(z.object({
+  id: z.uuid(),
+  price_cents: z.number().int().min(0).max(10_000_00).optional(),
+  stock: z.number().int().min(0).max(100_000).optional(),
+  /** Saldo, joka oli näkyvissä muokattaessa. Estää samaan aikaan tulleen tilauksen ylikirjoittamisen. */
+  expected_stock: z.number().int().optional(),
+})).max(500);
+export type VariantChange = z.input<typeof ChangesSchema>[number];
+
+/** Hinnat ja saldot tuotelistalta, useita kerralla. */
+export async function saveVariants(input: VariantChange[]) {
   const { supabase } = await requireAdmin();
-  const value = Math.max(0, Math.floor(Number(stock) || 0));
-  const { error } = await supabase.from("variants").update({ stock: value }).eq("id", variantId);
-  if (error) return { ok: false, error: error.message };
-  let notified = 0;
-  if (value > 0) notified = (await sendRestockNotifications([variantId])).sent;
+  const parsed = ChangesSchema.safeParse(input);
+  if (!parsed.success) return { saved: [], errors: input.map((c) => ({ id: c.id, message: "Tarkista luvut" })), notified: 0 };
+
+  const saved: string[] = [];
+  const errors: { id: string; message: string }[] = [];
+  for (const { id, price_cents, stock, expected_stock } of parsed.data) {
+    let q = supabase.from("variants").update({ ...(price_cents !== undefined && { price_cents }), ...(stock !== undefined && { stock }) }).eq("id", id);
+    if (stock !== undefined && expected_stock !== undefined) q = q.eq("stock", expected_stock);
+    const { data, error } = await q.select("id");
+    if (error) errors.push({ id, message: error.message });
+    else if (!data.length) errors.push({ id, message: "Saldo muuttui juuri (esim. uusi tilaus). Tarkista ja tallenna uudelleen." });
+    else saved.push(id);
+  }
+  const notified = saved.length ? (await sendRestockNotifications(saved)).sent : 0;
   refresh();
-  return { ok: true, stock: value, notified };
+  return { saved, errors, notified };
+}
+
+// ───────────── Kategoriat ─────────────
+type Result = { ok: true } | { ok: false; error: string };
+const done = (error: { message: string; code?: string } | null): Result => {
+  refresh();
+  return error ? { ok: false, error: error.code === "23505" ? "Samanniminen kategoria on jo olemassa" : error.message } : { ok: true };
+};
+
+export async function createCategory(name: string): Promise<Result> {
+  const { supabase } = await requireAdmin();
+  const n = name.trim();
+  if (!slugify(n)) return { ok: false, error: "Anna kategorialle nimi" };
+  const { data: last } = await supabase.from("categories").select("sort_order").order("sort_order", { ascending: false }).limit(1).maybeSingle();
+  return done((await supabase.from("categories").insert({ name: n, slug: slugify(n), sort_order: (last?.sort_order ?? 0) + 1 })).error);
+}
+
+export async function updateCategory(id: string, patch: { name?: string; is_visible?: boolean; sort_mode?: "auto" }): Promise<Result> {
+  const { supabase } = await requireAdmin();
+  const parsed = z.object({ name: z.string().trim().min(1).optional(), is_visible: z.boolean().optional(), sort_mode: z.literal("auto").optional() }).safeParse(patch);
+  if (!parsed.success) return { ok: false, error: "Tarkista nimi" };
+  return done((await supabase.from("categories").update(parsed.data).eq("id", id)).error);
+}
+
+export async function deleteCategory(id: string) {
+  const { supabase } = await requireAdmin();
+  await supabase.from("categories").delete().eq("id", id).eq("is_all", false);
+  refresh();
+  redirect("/admin/kategoriat");
+}
+
+export async function saveCategoriesOrder(ids: string[]): Promise<Result> {
+  const { supabase } = await requireAdmin();
+  return done((await supabase.rpc("set_categories_order", { p_categories: ids })).error);
+}
+
+export async function saveCategoryOrder(categoryId: string, productIds: string[]): Promise<Result> {
+  const { supabase } = await requireAdmin();
+  return done((await supabase.rpc("set_category_order", { p_category: categoryId, p_products: productIds })).error);
+}
+
+export async function addToCategory(categoryId: string, productId: string): Promise<Result> {
+  const { supabase } = await requireAdmin();
+  return done((await supabase.from("product_categories").upsert({ category_id: categoryId, product_id: productId }, { onConflict: "category_id,product_id", ignoreDuplicates: true })).error);
+}
+
+export async function removeFromCategory(categoryId: string, productId: string): Promise<Result> {
+  const { supabase } = await requireAdmin();
+  return done((await supabase.from("product_categories").delete().eq("category_id", categoryId).eq("product_id", productId)).error);
 }
 
 const VariantSchema = z.object({
@@ -30,6 +98,8 @@ const VariantSchema = z.object({
   price_cents: z.coerce.number().int().min(0),
   compare_at_cents: z.coerce.number().int().min(0).nullable(),
   stock: z.coerce.number().int().min(0),
+  /** Saldo lomaketta avattaessa. Jos sitä ei muutettu, saldoa ei kirjoiteta. */
+  stock_was: z.number().int().optional(),
   sku: z.string().trim().nullable(),
 });
 
@@ -39,7 +109,7 @@ const ProductSchema = z.object({
   name: z.string().trim().min(2),
   brand: z.string().trim().min(1),
   model: z.string().trim().min(1),
-  grade: z.enum(["mint", "near_mint", "good", "practice"]),
+  grade: z.enum(["mint", "good", "practice"]),
   short_description: z.string().trim(),
   description: z.string().trim(),
   condition_notes: z.string().trim(),
@@ -60,6 +130,7 @@ const ProductSchema = z.object({
   is_published: z.boolean(),
   featured: z.boolean(),
   sort_order: z.coerce.number().int(),
+  categories: z.array(z.uuid()),
   variants: z.array(VariantSchema).min(1, "Lisää vähintään yksi pakkauskoko"),
 });
 export type ProductInput = z.input<typeof ProductSchema>;
@@ -68,7 +139,7 @@ export async function saveProduct(input: ProductInput) {
   const { supabase } = await requireAdmin();
   const parsed = ProductSchema.safeParse(input);
   if (!parsed.success) return { ok: false as const, error: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join(", ") };
-  const { variants, id, ...p } = parsed.data;
+  const { variants, categories, id, ...p } = parsed.data;
   const slug = slugify(p.slug || p.name);
 
   let productId = id;
@@ -86,11 +157,25 @@ export async function saveProduct(input: ProductInput) {
   const toDelete = (existing ?? []).map((v) => v.id).filter((x) => !keep.includes(x));
   if (toDelete.length) await supabase.from("variants").delete().in("id", toDelete);
 
-  for (const [i, v] of variants.entries()) {
-    const row = { ...v, product_id: productId, sort_order: i };
+  for (const [i, { stock, stock_was, ...v }] of variants.entries()) {
+    const row = { ...v, ...(stock !== stock_was && { stock }), product_id: productId, sort_order: i };
     const { error } = v.id
       ? await supabase.from("variants").update(row).eq("id", v.id)
       : await supabase.from("variants").insert({ ...row, id: undefined });
+    if (error) return { ok: false as const, error: error.message };
+  }
+
+  // Kategoriat. "Kaikki golfpallot" sisältää tuotteen aina, joten sen riveihin ei kosketa.
+  const { data: links } = await supabase.from("product_categories").select("category_id, categories!inner(is_all)").eq("product_id", productId).eq("categories.is_all", false);
+  const current = (links ?? []).map((l) => l.category_id as string);
+  const removed = current.filter((c) => !categories.includes(c));
+  const added = categories.filter((c) => !current.includes(c));
+  if (removed.length) {
+    const { error } = await supabase.from("product_categories").delete().eq("product_id", productId).in("category_id", removed);
+    if (error) return { ok: false as const, error: error.message };
+  }
+  if (added.length) {
+    const { error } = await supabase.from("product_categories").insert(added.map((category_id) => ({ category_id, product_id: productId })));
     if (error) return { ok: false as const, error: error.message };
   }
 

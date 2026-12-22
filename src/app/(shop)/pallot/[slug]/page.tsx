@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ChevronRight, Truck, RotateCcw, CreditCard, Check } from "lucide-react";
-import { getProduct, listProducts, fromPrice, totalStock } from "@/lib/products";
+import { getProduct, loadCatalog, fromPrice, totalStock } from "@/lib/products";
 import { GRADES, GRADE_ORDER } from "@/lib/grades";
 import { euro, savingsPct } from "@/lib/format";
 import { GradeBadge } from "@/components/GradeBadge";
@@ -12,6 +12,7 @@ import { BuyBox } from "@/components/BuyBox";
 import { ProductCard } from "@/components/ProductCard";
 import { Faq } from "@/components/Faq";
 import { SITE_URL } from "@/lib/env";
+import { productsInCategory } from "@/lib/sorting";
 import type { Level, Feel } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!p) return {};
   return {
     title: p.name,
-    description: `${p.short_description} Alk. ${euro(fromPrice(p))}/pallo.`,
+    description: fromPrice(p) ? `${p.short_description} Alk. ${euro(fromPrice(p))}/pallo.` : p.short_description,
     openGraph: { title: p.name, description: p.short_description, images: p.images[0] ? [p.images[0]] : undefined },
   };
 }
@@ -47,11 +48,15 @@ function Scale({ label, value, left, right }: { label: string; value: Level | Fe
 export default async function ProductPage({ params }: Props) {
   const product = await getProduct((await params).slug);
   if (!product) notFound();
-  const all = await listProducts();
-  const related = all
+  const { products, links, categories, sales } = await loadCatalog();
+  const mine = new Set(links.filter((l) => l.product_id === product.id).map((l) => l.category_id));
+  const category = categories.find((c) => !c.is_all && mine.has(c.id));
+  const related = (category ? productsInCategory(category, products, links, sales) : products)
     .filter((p) => p.id !== product.id)
-    .sort((a, b) => Number(b.grade === product.grade) - Number(a.grade === product.grade) || Number(b.brand === product.brand) - Number(a.brand === product.brand))
+    .sort((a, b) => Number(totalStock(b) > 0) - Number(totalStock(a) > 0))
     .slice(0, 4);
+  const priced = product.variants.filter((v) => v.price_cents > 0);
+  const hasInfo = Boolean(product.description || product.features.length || product.spin || product.launch || product.feel || product.compression != null);
   const g = GRADES[product.grade];
   const stock = totalStock(product);
   const pb = fromPrice(product);
@@ -60,7 +65,7 @@ export default async function ProductPage({ params }: Props) {
   const specs: [string, string | number | null][] = [
     ["Merkki", product.brand],
     ["Malli", product.model],
-    ["Kuntoluokka", `${g.label} (${g.short})`],
+    ["Laatuluokitus", `${g.short} – ${g.label}`],
     ["Rakenne", product.construction_pieces ? `${product.construction_pieces}-osainen` : null],
     ["Kuori", product.cover_material],
     ["Puristus (compression)", product.compression],
@@ -80,15 +85,15 @@ export default async function ProductPage({ params }: Props) {
     description: product.description,
     image: product.images,
     itemCondition: "https://schema.org/UsedCondition",
-    offers: {
+    offers: priced.length ? {
       "@type": "AggregateOffer",
       priceCurrency: "EUR",
-      lowPrice: (Math.min(...product.variants.map((v) => v.price_cents)) / 100).toFixed(2),
-      highPrice: (Math.max(...product.variants.map((v) => v.price_cents)) / 100).toFixed(2),
-      offerCount: product.variants.length,
+      lowPrice: (Math.min(...priced.map((v) => v.price_cents)) / 100).toFixed(2),
+      highPrice: (Math.max(...priced.map((v) => v.price_cents)) / 100).toFixed(2),
+      offerCount: priced.length,
       availability: stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       url: `${SITE_URL}/pallot/${product.slug}`,
-    },
+    } : undefined,
   };
 
   return (
@@ -96,8 +101,8 @@ export default async function ProductPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <nav className="flex items-center gap-1 text-sm text-muted" aria-label="Murupolku">
         <Link href="/" className="hover:text-ink">Etusivu</Link><ChevronRight className="size-3.5" />
-        <Link href="/pallot" className="hover:text-ink">Pallot</Link><ChevronRight className="size-3.5" />
-        <Link href={`/pallot?merkki=${encodeURIComponent(product.brand)}`} className="hover:text-ink">{product.brand}</Link>
+        <Link href="/pallot" className="hover:text-ink">Golfpallot</Link>
+        {category && <><ChevronRight className="size-3.5" /><Link href={`/kategoria/${category.slug}`} className="hover:text-ink">{category.name}</Link></>}
       </nav>
 
       <div className="mt-6 grid gap-10 md:grid-cols-2 lg:gap-16">
@@ -127,8 +132,8 @@ export default async function ProductPage({ params }: Props) {
       </div>
 
       {/* Tiedot */}
-      <section className="mt-20 grid gap-12 border-t border-line pt-14 lg:grid-cols-[1.2fr_1fr]">
-        <div>
+      <section className={`mt-20 grid gap-12 border-t border-line pt-14 ${hasInfo ? "lg:grid-cols-[1.2fr_1fr]" : ""}`}>
+        {hasInfo && <div>
           <h2 className="font-display text-4xl tracking-tight">Tietoa pallosta</h2>
           <p className="mt-5 whitespace-pre-line text-lg leading-relaxed text-neutral-700">{product.description}</p>
           {product.features.length > 0 && (
@@ -153,9 +158,10 @@ export default async function ProductPage({ params }: Props) {
               <div className="mt-1.5 flex justify-between text-[11px] uppercase tracking-wider text-muted"><span>Pehmeä · hidas svingi</span><span>Kova · nopea svingi</span></div>
             </div>
           )}
-        </div>
+        </div>}
 
-        <div>
+        <div className={hasInfo ? "" : "grid items-start gap-x-12 md:grid-cols-2"}>
+          <div>
           <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-muted">Tekniset tiedot</h3>
           <dl className="mt-4 divide-y divide-line border-y border-line">
             {specs.filter(([, v]) => v != null && v !== "").map(([k, v]) => (
@@ -164,18 +170,19 @@ export default async function ProductPage({ params }: Props) {
               </div>
             ))}
           </dl>
+          </div>
 
           <div className="mt-8 rounded-3xl bg-ink p-6 text-white">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/50">Kuntoluokka</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/50">Laatuluokitus</p>
             <div className="mt-3 flex items-center gap-3">
-              <span className="text-2xl font-semibold">{g.label}</span>
+              <span className="text-2xl font-semibold">{g.short} · {g.label}</span>
               <span className="flex gap-1">
                 {Array.from({ length: 5 }).map((_, s) => <span key={s} className={`size-2 rounded-full ${s < g.stars ? "bg-white" : "bg-white/20"}`} />)}
               </span>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-white/70">{g.text}</p>
             {product.condition_notes && <p className="mt-3 border-t border-white/10 pt-3 text-sm leading-relaxed text-white/90">{product.condition_notes}</p>}
-            <div className="mt-5 grid grid-cols-4 gap-1">
+            <div className="mt-5 grid grid-cols-3 gap-1">
               {GRADE_ORDER.map((x) => (
                 <span key={x} className={`rounded-lg py-1.5 text-center text-[11px] font-semibold ${x === product.grade ? "bg-white text-ink" : "bg-white/10 text-white/50"}`}>{GRADES[x].short}</span>
               ))}

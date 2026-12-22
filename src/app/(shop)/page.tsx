@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ShieldCheck, Sparkles, Truck, RotateCcw } from "lucide-react";
-import { listProducts } from "@/lib/products";
+import { loadCatalog } from "@/lib/products";
+import { productsInCategory } from "@/lib/sorting";
 import { ProductCard } from "@/components/ProductCard";
 import { Ball } from "@/components/Ball";
 import { Faq } from "@/components/Faq";
@@ -9,9 +10,15 @@ import { GRADES, GRADE_ORDER } from "@/lib/grades";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const products = await listProducts();
-  const featured = products.filter((p) => p.featured).slice(0, 4);
-  const brands = [...new Set(products.map((p) => p.brand))].filter((b) => b !== "Sekalaiset");
+  const { products, links, categories, sales } = await loadCatalog();
+  const all = categories.find((c) => c.is_all);
+  const sorted = all ? productsInCategory(all, products, links, sales) : products;
+  const featured = [...sorted.filter((p) => p.featured), ...sorted.filter((p) => !p.featured)].slice(0, 8);
+  const visible = new Set(products.map((p) => p.id));
+  const tiles = categories
+    .filter((c) => !c.is_all)
+    .map((c) => ({ ...c, count: links.filter((l) => l.category_id === c.id && visible.has(l.product_id)).length }))
+    .filter((c) => c.count > 0);
 
   return (
     <>
@@ -21,7 +28,7 @@ export default async function Home() {
           <div className="">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/60">Käytetyt golfpallot</p>
             <h1 className="mt-5 font-display text-6xl leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">
-              Tour-pallot.<br /><em className="text-white/70">Toinen kierros.</em>
+              Tour-pallot.<br /><em className="text-white/70">Uusi kierros.</em>
             </h1>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-white/70">
               Pro V1, TP5, Chrome Soft ja muut. Pestyt, lajitellut ja käsin tarkastetut – jopa 60 % edullisemmin kuin uutena.
@@ -31,14 +38,14 @@ export default async function Home() {
                 Osta palloja <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
               </Link>
               <Link href="#kuntoluokat" className="inline-flex h-14 items-center rounded-full border border-white/25 px-7 font-semibold transition hover:bg-white/10">
-                Kuntoluokat
+                Laatuluokat
               </Link>
             </div>
           </div>
           <div className="relative mx-auto aspect-square w-full max-w-md">
             <div className="absolute inset-[8%] rounded-full border border-white/10" />
             <div className="absolute inset-[22%] rounded-full border border-white/10" />
-            <Ball id="hero" grade="mint" size={420} className="relative mx-auto h-auto w-[82%] translate-y-[9%]" />
+            <Ball grade="mint" size={420} className="relative mx-auto h-auto w-[82%] translate-y-[9%]" />
           </div>
         </div>
         <div className="border-t border-white/10">
@@ -69,25 +76,38 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* Kategoriat */}
+      <section className="mx-auto max-w-7xl px-4 pt-24 sm:px-6">
+        <h2 className="mb-8 font-display text-4xl tracking-tight sm:text-5xl">Selaa merkeittäin</h2>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+          {tiles.map((c) => (
+            <Link key={c.id} href={`/kategoria/${c.slug}`} className="group flex min-h-28 flex-col justify-between rounded-3xl bg-soft p-5 transition hover:bg-ink hover:text-white">
+              <span className="text-lg font-semibold leading-tight tracking-tight">{c.name}</span>
+              <span className="flex items-center justify-between text-sm opacity-60">{c.count} tuotetta <ArrowRight className="size-4" /></span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* Kuntoluokat */}
       <section id="kuntoluokat" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-24 sm:px-6">
         <div className="max-w-2xl">
           <h2 className="font-display text-4xl tracking-tight sm:text-5xl">Tiedät aina mitä saat</h2>
-          <p className="mt-4 text-lg text-muted">Jokainen pallo luokitellaan käsin neljään kuntoluokkaan. Ei yllätyksiä, ei uudelleenmaalattuja palloja.</p>
+          <p className="mt-4 text-lg text-muted">Jokainen pallo luokitellaan käsin kolmeen laatuluokkaan. Ei yllätyksiä, ei uudelleenmaalattuja palloja.</p>
         </div>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
           {GRADE_ORDER.map((g, i) => (
             <Link key={g} href={`/pallot?kunto=${g}`} className={`group rounded-3xl p-6 transition ${i === 0 ? "bg-ink text-white" : "bg-soft hover:bg-neutral-200/70"}`}>
               <div className="flex items-center justify-between">
-                <Ball id={`g${g}`} grade={g} size={56} />
+                <Ball grade={g} size={56} />
                 <span className="flex gap-1">
                   {Array.from({ length: 5 }).map((_, s) => (
                     <span key={s} className={`size-2 rounded-full ${s < GRADES[g].stars ? (i === 0 ? "bg-white" : "bg-ink") : i === 0 ? "bg-white/20" : "bg-neutral-300"}`} />
                   ))}
                 </span>
               </div>
-              <p className="mt-6 text-xs font-semibold tracking-[0.14em] opacity-60">{GRADES[g].short}</p>
-              <h3 className="text-2xl font-semibold tracking-tight">{GRADES[g].label}</h3>
+              <h3 className="mt-6 text-2xl font-semibold tracking-tight">{GRADES[g].short}</h3>
+              <p className="text-sm font-medium opacity-60">{GRADES[g].label}</p>
               <p className={`mt-2 text-sm leading-relaxed ${i === 0 ? "text-white/70" : "text-muted"}`}>{GRADES[g].text}</p>
             </Link>
           ))}
@@ -112,21 +132,6 @@ export default async function Home() {
               </li>
             ))}
           </ol>
-        </div>
-      </section>
-
-      {/* Merkit */}
-      <section className="mt-24 overflow-hidden border-y border-line py-8">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-12 gap-y-4 px-4 text-2xl font-semibold tracking-tight text-neutral-400 sm:text-3xl">
-          {brands.map((b) => <Link key={b} href={`/pallot?merkki=${encodeURIComponent(b)}`} className="transition hover:text-ink">{b}</Link>)}
-        </div>
-      </section>
-
-      {/* Kaikki */}
-      <section className="mx-auto max-w-7xl px-4 pt-24 sm:px-6">
-        <h2 className="mb-8 font-display text-4xl tracking-tight sm:text-5xl">Kaikki pallot</h2>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
-          {products.map((p) => <ProductCard key={p.id} product={p} />)}
         </div>
       </section>
 

@@ -14,9 +14,9 @@ const serif = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Toinen Kierros – Käytetyt golfpallot", template: "%s · Toinen Kierros" },
+  title: { default: "Mullikaani – Käytetyt golfpallot", template: "%s · Mullikaani" },
   description: "Pestyt, lajitellut ja tarkastetut käytetyt golfpallot: Titleist Pro V1, TaylorMade TP5, Callaway Chrome Soft ja muut. Jopa 60 % edullisemmin kuin uutena.",
-  openGraph: { type: "website", locale: "fi_FI", siteName: "Toinen Kierros" },
+  openGraph: { type: "website", locale: "fi_FI", siteName: "Mullikaani" },
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1, viewportFit: "cover" };

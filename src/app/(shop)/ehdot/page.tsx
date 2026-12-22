@@ -15,10 +15,10 @@ export default function Ehdot() {
       <h1 className="font-display text-5xl tracking-tight sm:text-6xl">Tilaus- ja toimitusehdot</h1>
       <p className="mt-4 text-muted">Päivitetty {new Date().getFullYear()}</p>
       <S title="Myyjä">
-        <p>Virran Virma Oy · Toinen Kierros -verkkokauppa. Yhteydenotot sähköpostitse tilausvahvistuksessa mainittuun osoitteeseen.</p>
+        <p>Mullikaani-verkkokauppa. Yhteydenotot sähköpostitse tilausvahvistuksessa mainittuun osoitteeseen.</p>
       </S>
       <S title="Tuotteet ja hinnat">
-        <p>Myymme käytettyjä, pestyjä ja lajiteltuja golfpalloja. Jokainen tuote on luokiteltu kuntoluokkaan (Mint, Near Mint, Hyvä, Harjoitus). Kuvat ovat havainnollistavia. Hinnat sisältävät arvonlisäveron.</p>
+        <p>Myymme käytettyjä, pestyjä ja lajiteltuja golfpalloja. Jokainen tuote on luokiteltu kuntoluokkaan (5A/4A, 3A tai 2A/1A). Kuvat ovat havainnollistavia. Hinnat sisältävät arvonlisäveron.</p>
       </S>
       <S title="Tilaaminen ja maksaminen">
         <p>Tilaus syntyy, kun maksu on hyväksytty. Saat tilausvahvistuksen sähköpostiisi. Maksunvälityspalvelun toteuttajana ja maksupalveluntarjoajana toimii Paytrail Oyj (2122839-7) yhteistyössä suomalaisten pankkien ja luottolaitosten kanssa. Paytrail Oyj näkyy maksun saajana tiliotteella tai korttilaskulla ja välittää maksun kauppiaalle. Paytrail Oyj:llä on maksulaitoksen toimilupa. Reklamaatiotapauksissa pyydämme ottamaan ensisijaisesti yhteyttä tuotteen toimittajaan.</p>

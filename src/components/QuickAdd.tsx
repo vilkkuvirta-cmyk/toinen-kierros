@@ -9,8 +9,7 @@ export function QuickAdd({ product, variant }: { product: Pick<Product, "id" | "
   const [done, setDone] = useState(false);
   return (
     <button
-      onClick={(e) => {
-        e.preventDefault();
+      onClick={() => {
         add({
           variantId: variant.id, productId: product.id, slug: product.slug, name: product.name, label: variant.label,
           grade: product.grade, image: product.images[0] ?? null, priceCents: variant.price_cents, packSize: variant.pack_size, maxStock: variant.stock,

@@ -61,7 +61,7 @@ export async function createPayment(body: Record<string, unknown>): Promise<Payt
       ...headers,
       signature: hmac(headers, json),
       "content-type": "application/json; charset=utf-8",
-      "platform-name": "toinenkierros",
+      "platform-name": "mullikaani",
     },
     body: json,
     cache: "no-store",
