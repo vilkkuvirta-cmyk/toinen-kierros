@@ -1,10 +1,10 @@
 "use client";
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
-import { ArrowDown, ArrowUp, Check, ImagePlus, Loader2, Plus, Trash2, X } from "lucide-react";
+import { Check, Loader2, Plus, Trash2, X } from "lucide-react";
 import { saveProduct, deleteProduct, type ProductInput } from "@/app/admin/actions";
-import { browserClient } from "@/lib/supabase/browser";
+import { uploadImages } from "@/lib/upload";
+import { ImageStrip } from "./ImageStrip";
 import { GRADES, GRADE_ORDER } from "@/lib/grades";
 import { slugify, toCents, toEur } from "@/lib/format";
 import type { Category, Product } from "@/lib/types";
@@ -63,27 +63,17 @@ export function ProductForm({ product, copy = false, categories, selected }: { p
   const [error, setError] = useState("");
   const [ok, setOk] = useState("");
   const [pending, start] = useTransition();
-  const fileRef = useRef<HTMLInputElement>(null);
 
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((s) => ({ ...s, [k]: v }));
   const setV = (i: number, patch: Partial<V>) => setVariants((vs) => vs.map((v, n) => (n === i ? { ...v, ...patch } : v)));
 
-  async function upload(files: FileList | null) {
-    if (!files?.length) return;
+  async function upload(files: File[]) {
     setUploading(true);
     setError("");
-    const sb = browserClient();
-    const urls: string[] = [];
-    for (const file of Array.from(files)) {
-      const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-      const path = `${slugify(f.name || "tuote")}/${crypto.randomUUID()}.${ext}`;
-      const { error } = await sb.storage.from("product-images").upload(path, file, { cacheControl: "31536000", contentType: file.type });
-      if (error) { setError(`Kuvan lataus epäonnistui: ${error.message}`); continue; }
-      urls.push(sb.storage.from("product-images").getPublicUrl(path).data.publicUrl);
-    }
-    setImages((im) => [...im, ...urls]);
+    const r = await uploadImages(files, f.name).catch(() => ({ urls: [] as string[], error: "Lataus epäonnistui. Tarkista yhteys." }));
+    setImages((im) => [...im, ...r.urls]);
+    if (r.error) setError(r.error);
     setUploading(false);
-    if (fileRef.current) fileRef.current.value = "";
   }
 
   function submit(e: React.FormEvent) {
@@ -213,24 +203,8 @@ export function ProductForm({ product, copy = false, categories, selected }: { p
 
           <section className={card}>
             <h2 className={h2}>Kuvat</h2>
-            <div className="grid grid-cols-3 gap-2">
-              {images.map((src, i) => (
-                <div key={src} className="group relative aspect-square overflow-hidden rounded-xl bg-soft">
-                  <Image src={src} alt="" fill sizes="120px" className="object-cover" />
-                  {i === 0 && <span className="absolute left-1.5 top-1.5 rounded-full bg-ink px-2 py-0.5 text-[10px] font-semibold text-white">Pääkuva</span>}
-                  <div className="absolute inset-x-1 bottom-1 flex justify-center gap-1 transition sm:opacity-0 sm:group-hover:opacity-100">
-                    <button type="button" disabled={i === 0} onClick={() => setImages((im) => { const a = [...im]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; return a; })} className="grid size-7 place-items-center rounded-lg bg-white disabled:opacity-30"><ArrowUp className="size-3.5 -rotate-90" /></button>
-                    <button type="button" disabled={i === images.length - 1} onClick={() => setImages((im) => { const a = [...im]; [a[i + 1], a[i]] = [a[i], a[i + 1]]; return a; })} className="grid size-7 place-items-center rounded-lg bg-white disabled:opacity-30"><ArrowDown className="size-3.5 -rotate-90" /></button>
-                    <button type="button" onClick={() => setImages((im) => im.filter((x) => x !== src))} className="grid size-7 place-items-center rounded-lg bg-white"><X className="size-3.5" /></button>
-                  </div>
-                </div>
-              ))}
-              <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading} className="grid aspect-square place-items-center rounded-xl border-[1.5px] border-dashed border-neutral-300 text-muted hover:border-ink hover:text-ink">
-                {uploading ? <Loader2 className="size-6 animate-spin" /> : <span className="flex flex-col items-center gap-1 text-xs"><ImagePlus className="size-6" />Lisää</span>}
-              </button>
-            </div>
-            <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple hidden onChange={(e) => upload(e.target.files)} />
-            <p className="mt-3 text-xs text-muted">Neliönmuotoiset kuvat näyttävät parhaimmilta. Ilman kuvia näytetään tyylitelty pallokuvitus.</p>
+            <ImageStrip images={images} busy={uploading} name={f.name || "uusi tuote"} onChange={setImages} onFiles={upload} />
+            <p className="mt-3 text-xs text-muted">Raahaa kuvat järjestykseen. Kuvat tallentuvat, kun tallennat tuotteen. Ilman kuvia näytetään piirretty pallo, jossa on mallin nimi.</p>
           </section>
 
           <section className={card}>

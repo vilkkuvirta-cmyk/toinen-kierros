@@ -6,6 +6,7 @@ import { requireAdmin, authClient } from "@/lib/supabase/auth";
 import { sendRestockNotifications } from "@/lib/restock";
 import { sendEmail, shippedEmail } from "@/lib/email";
 import { slugify } from "@/lib/format";
+import { SUPABASE_URL } from "@/lib/env";
 import type { Order } from "@/lib/types";
 
 function refresh() {
@@ -40,6 +41,17 @@ export async function saveVariants(input: VariantChange[]) {
   const notified = saved.length ? (await sendRestockNotifications(saved)).sent : 0;
   refresh();
   return { saved, errors, notified };
+}
+
+/** Samat kuvat kaikille annetuille tuotteille (mallin eri laatuluokat). */
+export async function saveImages(productIds: string[], images: string[]): Promise<Result> {
+  const { supabase } = await requireAdmin();
+  const own = `${SUPABASE_URL}/storage/v1/object/public/product-images/`;
+  const ids = z.array(z.uuid()).min(1).max(20).safeParse(productIds);
+  if (!ids.success || images.length > 20 || !images.every((u) => u.startsWith(own))) return { ok: false, error: "Tarkista kuvat (enintään 20)" };
+  const { data, error } = await supabase.from("products").update({ images }).in("id", ids.data).select("id");
+  if (!error && !data.length) return { ok: false, error: "Tuotetta ei löytynyt" };
+  return done(error);
 }
 
 // ───────────── Kategoriat ─────────────

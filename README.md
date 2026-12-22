@@ -11,7 +11,7 @@ Next.js 16 · Supabase · Paytrail · Vercel
 - ”Tilaa ilmoitus, kun taas saatavilla” – ilmoitukset lähtevät automaattisesti, kun saldo nousee nollasta
 - Kategorian järjestys: automaattinen (myydyimmät ensin, sitten varastossa olevat) tai oma, raahaamalla tallennettu
 - Varastotila pakkauskoittain: vihreä vähintään 10, keltainen alle 10, punainen 0 (raja: `src/lib/stock.ts`). Ilman hintaa pakkausta ei voi ostaa.
-- Ylläpito `/admin`: hinnat ja saldot suoraan tuotelistalta, kategoriat ja raahaus myös puhelimella, tuotteiden luonti/muokkaus/kopiointi, kuvien lataus, tilaukset ja lähetyskuittaus, ilmoitusjono
+- Ylläpito `/admin`: hinnat ja saldot suoraan tuotelistalta, kategoriat ja raahaus myös puhelimella, tuotteiden luonti/muokkaus/kopiointi, kuvat (`/admin/kuvat`: kuvaus puhelimella, pienennys, järjestys raahaamalla), tilaukset ja lähetyskuittaus, ilmoitusjono
 
 ## Ympäristömuuttujat
 | Muuttuja | Kuvaus |
