@@ -60,14 +60,14 @@ export function CartReminder() {
   if (!cartKey || shownFor !== cartKey || !allowed || open) return null;
 
   return (
-    <div role="status" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center gap-2 rounded-2xl bg-ink py-2 pl-4 pr-2 text-white shadow-xl animate-fade sm:left-auto sm:right-5 sm:mx-0">
+    <div role="status" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center gap-2 rounded-2xl border border-line bg-white py-2 pl-4 pr-2 text-ink shadow-xl animate-fade sm:left-auto sm:right-5 sm:mx-0">
       <p className="min-w-0 flex-1 text-sm">
         Pallosi odottavat vielä korissa.{" "}
         <Link href="/kassa" className="inline-flex min-h-9 items-center gap-1 whitespace-nowrap font-semibold underline underline-offset-4">
           Jatka tilausta <ArrowRight className="size-4" />
         </Link>
       </p>
-      <button onClick={() => setShownFor(null)} aria-label="Sulje muistutus" className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-white/10"><X className="size-5" /></button>
+      <button onClick={() => setShownFor(null)} aria-label="Sulje muistutus" className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-soft"><X className="size-5" /></button>
     </div>
   );
 }
