@@ -1,5 +1,6 @@
 import { CartProvider } from "@/components/cart";
 import { CartDrawer } from "@/components/CartDrawer";
+import { CartReminder } from "@/components/CartReminder";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { listCategories } from "@/lib/products";
@@ -14,6 +15,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <main>{children}</main>
       <Footer />
       <CartDrawer />
+      <CartReminder />
     </CartProvider>
   );
 }
