@@ -27,7 +27,7 @@ with p as (
 
   ('callaway-chrome-soft-near-mint', 'Callaway Chrome Soft – Near Mint', 'Callaway', 'Chrome Soft', 'near_mint',
    'Pehmeä tour-pallo, joka antaa anteeksi. Sopii laajalle tasoitushaarukalle.',
-   'Chrome Soft on suosittu pallo pelaajille, jotka hakevat tour-pallon kontrollia pehmeällä tunteella. Matalampi puristus sopii myös hieman hitaammille svingeille.',
+   'Chrome Soft on suosittu pallo pelaajille, jotka hakevat tour-pallon kontrollia pehmeällä tunteella. Matalampi kompressio sopii myös hieman hitaammille svingeille.',
    'Pieniä kosmeettisia jälkiä mahdollisia. Pelikunto erinomainen.',
    'Uretaani', 4, 75, 'keskitaso', 'keskitaso', 'pehmeä', 'valkoinen', 332, '130–160 km/h', 'Kaikki tasot',
    450, array['Pehmeä tunne','Uretaanikuori','Anteeksiantava'], false, 4),
@@ -55,7 +55,7 @@ with p as (
 
   ('callaway-supersoft-good', 'Callaway Supersoft – Hyvä', 'Callaway', 'Supersoft', 'good',
    'Todella pehmeä ja suora pallo. Suosituin valinta harrastajille.',
-   'Supersoft on yksi markkinoiden pehmeimmistä palloista. Matala puristus ja vähäinen sivuspin auttavat pitämään pallon väylällä.',
+   'Supersoft on yksi markkinoiden pehmeimmistä palloista. Matala kompressio ja vähäinen sivuspin auttavat pitämään pallon väylällä.',
    'Näkyviä käytön jälkiä mahdollisia. Pelikunto hyvä.',
    'Ionomeeri', 2, 38, 'matala', 'korkea', 'pehmeä', 'valkoinen', 332, 'Alle 140 km/h', 'Aloittelijat – keskitaso',
    200, array['Erittäin pehmeä','Vähemmän koukkuja ja slaisseja','Hyvä hinta'], false, 8),

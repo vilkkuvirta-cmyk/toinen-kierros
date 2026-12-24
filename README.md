@@ -3,7 +3,7 @@
 Next.js 16 · Supabase · Paytrail · Vercel
 
 ## Ominaisuudet
-- Mustavalkoinen, mobiili edellä suunniteltu kauppa: etusivu, kategoriasivut (`/kategoria/…`), kattavat tuotesivut (laatuluokitus 5A/4A, 3A tai 2A/1A, tekniset tiedot, spin/lentorata/tunne -asteikot, puristus, säästö uuteen verrattuna, JSON-LD)
+- Mustavalkoinen, mobiili edellä suunniteltu kauppa: etusivu, kategoriasivut (`/kategoria/…`), kattavat tuotesivut (laatuluokitus 5A/4A, 3A tai 2A/1A, tekniset tiedot, spin/lentorata/tunne -asteikot, kompressio, säästö uuteen verrattuna, JSON-LD)
 - Pakkauskoot (variantit) omilla hinnoillaan ja varastosaldoillaan
 - Ostoskori (sivupaneeli) ja yhden sivun kassa, joka muistaa palaavan asiakkaan tiedot
 - Paytrail: maksutavat upotettuna omaan kassaan, Apple Pay ensimmäisenä Apple-laitteilla (natiivi Apple Pay -painike, jos Paytrail on aktivoinut sen)

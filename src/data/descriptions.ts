@@ -52,7 +52,7 @@ const TEXTS: Record<string, ReadyText> = {
     "feel": "keskitaso"
   },
   "Titleist|ProV1X 2023": {
-    "short": "Korkea lento ja nopea pysähdys. Tour-tason pallo pelaajalle, joka haluaa hyökätä lippuun.",
+    "short": "Korkea lento ja nopea pysähdys. Tour-tason pallo pelaajalle, joka haluaa hyökätä lipulle.",
     "description": "Pro V1 vai Pro V1x? Nyrkkisääntö on helppo: x lentää korkeammalla, spinnaa enemmän ja tuntuu hieman kovemmalta. Molempia näkee Tourilla jatkuvasti, joten kyse on enemmän mausta kuin paremmuudesta.\n\nTässä mallissa on neljä kerrosta ja kaksiosainen ydin, jonka päällä on pehmeä uretaanikuori. Jos lyöntisi jäävät matalaksi tai pallo tuppaa rullaamaan griiniltä yli, tätä kannattaa kokeilla.",
     "construction_pieces": 4,
     "cover_material": "Uretaani",
@@ -205,7 +205,7 @@ const TEXTS: Record<string, ReadyText> = {
     "feel": "pehmeä"
   },
   "Callaway|Chromesoft 2026": {
-    "short": "Callawayn pehmeä premium-pallo uusimpana versiona. Tour-pallon kuori, klubipelaajan puristus.",
+    "short": "Callawayn pehmeä premium-pallo uusimpana versiona. Tour-pallon kuori, klubipelaajan kompressio.",
     "description": "Chrome Soft on Callawayn uretaanikuorisista palloista se pehmein. Se on tehty pelaajalle, joka haluaa Tour-pallon otteen griinillä mutta jonka svingi kulkee ihmisen vauhtia.\n\nVuoden 2026 malli on kolmikerroksinen. Pallo nousee helposti, tuntuu pehmeältä kaikilla mailoilla ja pysähtyy wedgellä hyvin. Jos Chrome Tour tuntuu sinusta liian kovalta, aloita tästä.",
     "construction_pieces": 3,
     "cover_material": "Uretaani",
@@ -362,7 +362,7 @@ const TEXTS: Record<string, ReadyText> = {
   },
   "Callaway|Supersoft 2022-2026": {
     "short": "Yksi maailman suosituimmista pehmeistä palloista. Kevyt lyödä, suora ja reippaan pituinen.",
-    "description": "Supersoft on ollut vuodesta toiseen yksi myydyimmistä palloista, ja syy on yksinkertainen: sitä on kiva lyödä. Pallo on todella pehmeä, nousee helposti ilmaan ja kulkee suoraan.\n\nKaksikerroksinen rakenne ja matala puristus tarkoittavat, että pallosta saa tehoja irti myös rauhallisemmalla svingillä. Wedgellä se ei pysähdy yhtä nopeasti kuin uretaanipallo, mutta moni ottaa vaihdossa mieluummin suoremmat draivit. Vuosimallit 2022–2026.",
+    "description": "Supersoft on ollut vuodesta toiseen yksi myydyimmistä palloista, ja syy on yksinkertainen: sitä on kiva lyödä. Pallo on todella pehmeä, nousee helposti ilmaan ja kulkee suoraan.\n\nKaksikerroksinen rakenne ja matala kompressio tarkoittavat, että pallosta saa tehoja irti myös rauhallisemmalla svingillä. Wedgellä se ei pysähdy yhtä nopeasti kuin uretaanipallo, mutta moni ottaa vaihdossa mieluummin suoremmat draivit. Vuosimallit 2022–2026.",
     "construction_pieces": 2,
     "cover_material": "Ionomeeriseos",
     "spin": "matala",
@@ -371,7 +371,7 @@ const TEXTS: Record<string, ReadyText> = {
   },
   "Callaway|Supersoft": {
     "short": "Pehmeä, suora ja helppo. Callawayn kestosuosikki aiempina vuosimalleina.",
-    "description": "Jos kysyt seurakaverilta suositusta helpoksi peruspalloksi, vastaus on aika usein Supersoft. Se tuntuu mailassa pehmeältä ja lentää korkealla ilman, että siihen tarvitsee takoa voimaa.\n\nKerroksia on kaksi ja puristus on malliston matalimpia. Pitkissä lyönneissä spinniä on vähän, joten sivulle karkaavat lyönnit eivät karkaa aivan niin pahasti. Tässä myydään aiempia vuosimalleja.",
+    "description": "Jos kysyt seurakaverilta suositusta helpoksi peruspalloksi, vastaus on aika usein Supersoft. Se tuntuu mailassa pehmeältä ja lentää korkealla ilman, että siihen tarvitsee takoa voimaa.\n\nKerroksia on kaksi ja kompressio on malliston matalimpia. Pitkissä lyönneissä spinniä on vähän, joten sivulle karkaavat lyönnit eivät karkaa aivan niin pahasti. Tässä myydään aiempia vuosimalleja.",
     "construction_pieces": 2,
     "cover_material": "Ionomeeriseos",
     "spin": "matala",
@@ -468,7 +468,7 @@ const TEXTS: Record<string, ReadyText> = {
   },
   "Srixon|Soft Feel 2024-2026": {
     "short": "Pehmeä ja suora peruspallo Srixonilta. Todella paljon palloa pienellä vaivalla.",
-    "description": "Nimi ei valehtele. Soft Feel on pehmeä, kaksikerroksinen pallo, jonka matala puristus sopii hyvin rauhallisemmalle svingille.\n\nPitkissä lyönneissä spinniä on vähän, joten pallo kulkee suoraan. Putatessa tuntuma on miellyttävän pehmeä. Loistava valinta aloittelijalle, kerran viikossa pelaavalle ja kaikille, jotka eivät halua tehdä pallon valinnasta tiedettä. Vuosimallit 2024–2026.",
+    "description": "Nimi ei valehtele. Soft Feel on pehmeä, kaksikerroksinen pallo, jonka matala kompressio sopii hyvin rauhallisemmalle svingille.\n\nPitkissä lyönneissä spinniä on vähän, joten pallo kulkee suoraan. Putatessa tuntuma on miellyttävän pehmeä. Loistava valinta aloittelijalle, kerran viikossa pelaavalle ja kaikille, jotka eivät halua tehdä pallon valinnasta tiedettä. Vuosimallit 2024–2026.",
     "construction_pieces": 2,
     "cover_material": "Ionomeeri",
     "spin": "matala",
@@ -504,7 +504,7 @@ const TEXTS: Record<string, ReadyText> = {
   },
   "Srixon|Q-Star Tour": {
     "short": "Tour-pallon uretaanikuori ja kolme kerrosta, mutta pehmeämpänä. Klubipelaajan täsmäpallo.",
-    "description": "Q-Star Tour on tehty pelaajalle, joka haluaa wedgellään pysäytysvoimaa mutta jonka svingi ei ole Tour-tasoa. Eli aika monelle meistä.\n\nKolme kerrosta, ohut uretaanikuori ja selvästi Z-Staria pehmeämpi puristus. Lyhytpelissä eron ionomeeripalloon huomaa nopeasti. Jos haluat kokeilla ensimmäistä kertaa \"oikeaa\" uretaanipalloa, tämä on erinomainen paikka aloittaa.",
+    "description": "Q-Star Tour on tehty pelaajalle, joka haluaa wedgellään pysäytysvoimaa mutta jonka svingi ei ole Tour-tasoa. Eli aika monelle meistä.\n\nKolme kerrosta, ohut uretaanikuori ja selvästi Z-Staria matalampi kompressio. Lyhytpelissä eron ionomeeripalloon huomaa nopeasti. Jos haluat kokeilla ensimmäistä kertaa \"oikeaa\" uretaanipalloa, tämä on erinomainen paikka aloittaa.",
     "construction_pieces": 3,
     "cover_material": "Uretaani",
     "spin": "korkea",
@@ -513,7 +513,7 @@ const TEXTS: Record<string, ReadyText> = {
   },
   "Srixon|Ultisoft": {
     "short": "Srixonin pehmein pallo. Kun Soft Feel ei ole tarpeeksi soft.",
-    "description": "Srixon teki pehmeän pallon ja sitten vielä pehmeämmän. UltiSoftin puristus on malliston matalin, joten se lähtee kevyesti liikkeelle myös rauhallisella svingillä.\n\nKaksikerroksinen rakenne pitää spinnin kurissa ja lennon suorana. Suosittelemme erityisesti pelaajalle, joka tykkää hiljaisesta, pehmeästä osumasta ja jonka peli on enemmän rytmiä kuin voimaa.",
+    "description": "Srixon teki pehmeän pallon ja sitten vielä pehmeämmän. UltiSoftin kompressio on malliston matalin, joten se lähtee kevyesti liikkeelle myös rauhallisella svingillä.\n\nKaksikerroksinen rakenne pitää spinnin kurissa ja lennon suorana. Suosittelemme erityisesti pelaajalle, joka tykkää hiljaisesta, pehmeästä osumasta ja jonka peli on enemmän rytmiä kuin voimaa.",
     "construction_pieces": 2,
     "cover_material": "Ionomeeri",
     "spin": "matala",
@@ -621,7 +621,7 @@ const TEXTS: Record<string, ReadyText> = {
   },
   "Wilson Staff|Model X": {
     "short": "Staff Modelin napakampi versio nopealle svingille.",
-    "description": "Tuttu kaava: X tarkoittaa napakampaa ja nopeampaa. Staff Model X on Wilsonin Tour-pallo pelaajalle, jolla mailanpään nopeutta riittää.\n\nNeljä kerrosta, ohut valettu uretaanikuori ja reilusti spinniä lyhytpeliin. Wilsonin oma puristuslukema on noin 100, eli kyse on oikeasti napakasta pallosta. Rauhallisemmalle svingille suosittelemme mieluummin Staff Modelia tai Triadia.",
+    "description": "Tuttu kaava: X tarkoittaa napakampaa ja nopeampaa. Staff Model X on Wilsonin Tour-pallo pelaajalle, jolla mailanpään nopeutta riittää.\n\nNeljä kerrosta, ohut valettu uretaanikuori ja reilusti spinniä lyhytpeliin. Wilsonin oma kompressio on noin 100, eli kyse on oikeasti napakasta pallosta. Rauhallisemmalle svingille suosittelemme mieluummin Staff Modelia tai Triadia.",
     "construction_pieces": 4,
     "cover_material": "Uretaani",
     "spin": "korkea",
@@ -629,8 +629,8 @@ const TEXTS: Record<string, ReadyText> = {
     "feel": "kova"
   },
   "Wilson Staff|Professional": {
-    "short": "Pehmeä uretaanipallo, jossa on Tour-pallon kuori ja poikkeuksellisen matala puristus.",
-    "description": "Wilson lanseerasi Duo Professionalin maailman pehmeimpänä kolmikerroksisena uretaanipallona. Puristus on noin 60, kun tyypillinen Tour-pallo liikkuu 90:n tienoilla.\n\nMitä se tarkoittaa kentällä? Pallo tuntuu pehmeältä ja puristuu rauhallisellakin svingillä, mutta uretaanikuoren ansiosta chipit silti tottelevat. Mainio yhdistelmä, jota ei tule vastaan joka hyllyssä.",
+    "short": "Pehmeä uretaanipallo, jossa on Tour-pallon kuori ja poikkeuksellisen matala kompressio.",
+    "description": "Wilson lanseerasi Duo Professionalin maailman pehmeimpänä kolmikerroksisena uretaanipallona. Kompressio on noin 60, kun tyypillinen Tour-pallo liikkuu 90:n tienoilla.\n\nMitä se tarkoittaa kentällä? Pallo tuntuu pehmeältä ja puristuu rauhallisellakin svingillä, mutta uretaanikuoren ansiosta chipit silti tottelevat. Mainio yhdistelmä, jota ei tule vastaan joka hyllyssä.",
     "construction_pieces": 3,
     "cover_material": "Uretaani",
     "spin": "keskitaso",
@@ -639,7 +639,7 @@ const TEXTS: Record<string, ReadyText> = {
   },
   "Wilson Staff|Triad": {
     "short": "Kolme yhtä tiheää kerrosta. Pallo pelaajalle, joka metsästää alle 80 lyönnin kierrosta.",
-    "description": "Wilson teki Triadin pelaajalle, joka yrittää alittaa 80 lyöntiä. Se ei takaa tulosta, mutta idea on fiksu: kaikki kolme kerrosta ovat yhtä tiheää materiaalia, joten pallo on tasapainossa ja rullaa puhtaasti.\n\nPinnassa on ohut uretaanikuori, joka antaa lyhytpeliin kunnon otteen. Puristus on keskitasoa eli sopii hyvin tavalliselle klubipelaajalle. Yksi mielenkiintoisimmista palloista keskihintaluokassa.",
+    "description": "Wilson teki Triadin pelaajalle, joka yrittää alittaa 80 lyöntiä. Se ei takaa tulosta, mutta idea on fiksu: kaikki kolme kerrosta ovat yhtä tiheää materiaalia, joten pallo on tasapainossa ja rullaa puhtaasti.\n\nPinnassa on ohut uretaanikuori, joka antaa lyhytpeliin kunnon otteen. Kompressio on keskitasoa eli sopii hyvin tavalliselle klubipelaajalle. Yksi mielenkiintoisimmista palloista keskihintaluokassa.",
     "construction_pieces": 3,
     "cover_material": "Uretaani",
     "spin": "korkea",
@@ -648,7 +648,7 @@ const TEXTS: Record<string, ReadyText> = {
   },
   "Wilson Staff|Duo Soft": {
     "short": "Yksi maailman pehmeimmistä golfpalloista. Kuin löisi vaahtokarkkia, mutta pidemmälle.",
-    "description": "Wilson on tehnyt pehmeistä palloista erikoisalansa, ja Duo Soft on siitä paras esimerkki. Puristus on alle 40, kun monella peruspallolla se on 60–80.\n\nKäytännössä se tarkoittaa todella pehmeää osumaa ja palloa, joka lähtee kevyesti liikkeelle rauhallisemmallakin svingillä. Kaksikerroksinen rakenne pitää lennon suorana. Erittäin mukava pallo senioreille, junioreille ja kaikille, joiden ranteet arvostavat hellyyttä.",
+    "description": "Wilson on tehnyt pehmeistä palloista erikoisalansa, ja Duo Soft on siitä paras esimerkki. Kompressio on alle 40, kun monella peruspallolla se on 60–80.\n\nKäytännössä se tarkoittaa todella pehmeää osumaa ja palloa, joka lähtee kevyesti liikkeelle rauhallisemmallakin svingillä. Kaksikerroksinen rakenne pitää lennon suorana. Erittäin mukava pallo senioreille, junioreille ja kaikille, joiden ranteet arvostavat hellyyttä.",
     "construction_pieces": 2,
     "cover_material": "Ionomeeri",
     "spin": "matala",
@@ -656,8 +656,8 @@ const TEXTS: Record<string, ReadyText> = {
     "feel": "pehmeä"
   },
   "Wilson Staff|Dx2 Soft": {
-    "short": "Ennätyspehmeä pituuspallo Wilsonilta. Puristus vain 29.",
-    "description": "DX2 Softia on kutsuttu maailman pehmeimmäksi golfpalloksi, ja puristuslukemalla 29 väite on helppo uskoa. Vertailun vuoksi Tour-palloissa luku on yleensä 90–100.\n\nKaksikerroksinen rakenne pitää spinnin vähäisenä tiiltä ja tuntuman pehmeänä griinillä. Hyvin nopealle svingille pallo voi tuntua liian pehmeältä, mutta rauhalliselle rytmille se on nappivalinta.",
+    "short": "Ennätyspehmeä pituuspallo Wilsonilta. Kompressio vain 29.",
+    "description": "DX2 Softia on kutsuttu maailman pehmeimmäksi golfpalloksi, ja kompressiolla 29 väite on helppo uskoa. Vertailun vuoksi Tour-palloissa luku on yleensä 90–100.\n\nKaksikerroksinen rakenne pitää spinnin vähäisenä tiiltä ja tuntuman pehmeänä griinillä. Hyvin nopealle svingille pallo voi tuntua liian pehmeältä, mutta rauhalliselle rytmille se on nappivalinta.",
     "construction_pieces": 2,
     "cover_material": "Ionomeeri",
     "spin": "matala",
@@ -684,7 +684,7 @@ const TEXTS: Record<string, ReadyText> = {
   },
   "Bridgestone|Tour B RX": {
     "short": "Tour-pallo tavallisen golfarin svingille. Suunniteltu alle 105 mph:n mailanpäänopeudelle.",
-    "description": "Suurin osa Tour-palloista on tehty Tour-pelaajille. Tour B RX on tehty meille muille: Bridgestone on suunnitellut sen alle 105 mph:n svingille, ja siihen kuuluu valtaosa golfareista.\n\nKolme kerrosta ja uretaanikuori, mutta matalampi puristus kuin X-malleissa. Saat pituutta tiiltä ilman väkisin lyömistä ja silti Tour-pallon otteen griinille. Todella järkevä valinta klubipelaajalle.",
+    "description": "Suurin osa Tour-palloista on tehty Tour-pelaajille. Tour B RX on tehty meille muille: Bridgestone on suunnitellut sen alle 105 mph:n svingille, ja siihen kuuluu valtaosa golfareista.\n\nKolme kerrosta ja uretaanikuori, mutta matalampi kompressio kuin X-malleissa. Saat pituutta tiiltä ilman väkisin lyömistä ja silti Tour-pallon otteen griinille. Todella järkevä valinta klubipelaajalle.",
     "construction_pieces": 3,
     "cover_material": "Uretaani",
     "spin": "korkea",
@@ -735,7 +735,7 @@ const TEXTS: Record<string, ReadyText> = {
   },
   "Bridgestone|e6 soft": {
     "short": "e6:n vielä pehmeämpi versio. Korkea lento ja todella kevyt osuma.",
-    "description": "Bridgestone otti suositun e6:n ja teki siitä pehmeämmän. e6 Softin puristus on alle 40, eli olemme samoissa lukemissa maailman pehmeimpien pallojen kanssa.\n\nKaksikerroksinen rakenne, iso pehmeä ydin ja saumaton Surlyn-kuori. Pallo nousee korkealle ja spinnaa vähän, joten se antaa mukavasti anteeksi. Sopii parhaiten rauhalliselle ja keskinopealle svingille.",
+    "description": "Bridgestone otti suositun e6:n ja teki siitä pehmeämmän. e6 Softin kompressio on alle 40, eli olemme samoissa lukemissa maailman pehmeimpien pallojen kanssa.\n\nKaksikerroksinen rakenne, iso pehmeä ydin ja saumaton Surlyn-kuori. Pallo nousee korkealle ja spinnaa vähän, joten se antaa mukavasti anteeksi. Sopii parhaiten rauhalliselle ja keskinopealle svingille.",
     "construction_pieces": 2,
     "cover_material": "Surlyn",
     "spin": "matala",
@@ -761,7 +761,7 @@ const TEXTS: Record<string, ReadyText> = {
   },
   "Vice|Vice Pro Plus": {
     "short": "Vicen kovin Tour-pallo. Neljä kerrosta nopealle svingille.",
-    "description": "Pro Plus on Vicen vastine Pro V1x:n tyyppisille palloille. Se on nelikerroksinen, tuntumaltaan napakka ja tehty pelaajalle, jolla on vauhtia svingissä.\n\nUretaanikuori tuo spinniä wedgeihin, ja ylimääräinen kerros pitää pitkät lyönnit kurissa. Vicen oma puristuslukema on 100, joten rauhallisemmalle svingille suosittelemme mieluummin tavallista Prota tai Pro Airia.",
+    "description": "Pro Plus on Vicen vastine Pro V1x:n tyyppisille palloille. Se on nelikerroksinen, tuntumaltaan napakka ja tehty pelaajalle, jolla on vauhtia svingissä.\n\nUretaanikuori tuo spinniä wedgeihin, ja ylimääräinen kerros pitää pitkät lyönnit kurissa. Vicen oma kompressio on 100, joten rauhallisemmalle svingille suosittelemme mieluummin tavallista Prota tai Pro Airia.",
     "construction_pieces": 4,
     "cover_material": "Uretaani",
     "spin": "korkea",
@@ -788,7 +788,7 @@ const TEXTS: Record<string, ReadyText> = {
   },
   "Vice|Vice Pro Soft": {
     "short": "Vicen pehmeä uretaanipallo. Tour-pallon kuori rauhallisemmalle svingille.",
-    "description": "Pro Soft on Vice Pro pehmeämpänä. Kerroksia on kolme ja kuori on uretaania, mutta puristus on matalampi, joten pallosta saa paljon irti myös ilman Tour-pelaajan vauhtia.\n\nTuntuma on miellyttävän pehmeä putterista draiveriin, ja lyhyissä lyönneissä spinniä on tarjolla. Myöhemmin mallin korvasi Pro Air, joten nämä vähenevät maailmasta päivä päivältä.",
+    "description": "Pro Soft on Vice Pro pehmeämpänä. Kerroksia on kolme ja kuori on uretaania, mutta kompressio on matalampi, joten pallosta saa paljon irti myös ilman Tour-pelaajan vauhtia.\n\nTuntuma on miellyttävän pehmeä putterista draiveriin, ja lyhyissä lyönneissä spinniä on tarjolla. Myöhemmin mallin korvasi Pro Air, joten nämä vähenevät maailmasta päivä päivältä.",
     "construction_pieces": 3,
     "cover_material": "Uretaani",
     "spin": "korkea",

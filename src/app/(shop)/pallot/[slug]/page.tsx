@@ -71,7 +71,7 @@ export default async function ProductPage({ params }: Props) {
     ["Laatuluokitus", `${g.short} – ${g.label}`],
     ["Rakenne", product.construction_pieces ? `${product.construction_pieces}-osainen` : null],
     ["Kuori", product.cover_material],
-    ["Puristus (compression)", product.compression],
+    ["Kompressio", product.compression],
     ["Kuoppien määrä", product.dimples],
     ["Väri", product.color && capitalize(product.color)],
     ["Vuosimalli", parts.year ?? product.model_year],
@@ -154,7 +154,7 @@ export default async function ProductPage({ params }: Props) {
           </div>
           {product.compression != null && (
             <div className="mt-8">
-              <div className="mb-2 flex justify-between text-sm"><span className="font-medium">Puristus</span><span className="tabular-nums text-muted">{product.compression}</span></div>
+              <div className="mb-2 flex justify-between text-sm"><span className="font-medium">Kompressio</span><span className="tabular-nums text-muted">{product.compression}</span></div>
               <div className="relative h-1.5 rounded-full bg-line">
                 <span className="absolute inset-y-0 left-0 rounded-full bg-ink" style={{ width: `${Math.min(100, (product.compression / 110) * 100)}%` }} />
               </div>

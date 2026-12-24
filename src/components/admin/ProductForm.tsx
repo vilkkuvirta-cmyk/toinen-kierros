@@ -212,7 +212,7 @@ export function ProductForm({ product, copy = false, categories, selected }: { p
             <div className="grid grid-cols-2 gap-3">
               <Label t="Kuori"><input className={input} value={f.cover_material} onChange={(e) => set("cover_material", e.target.value)} placeholder="Uretaani" list="covers" /></Label>
               <Label t="Rakenne (osia)"><input className={input} inputMode="numeric" value={f.construction_pieces} onChange={(e) => set("construction_pieces", e.target.value)} placeholder="3" /></Label>
-              <Label t="Puristus"><input className={input} inputMode="numeric" value={f.compression} onChange={(e) => set("compression", e.target.value)} placeholder="90" /></Label>
+              <Label t="Kompressio"><input className={input} inputMode="numeric" value={f.compression} onChange={(e) => set("compression", e.target.value)} placeholder="90" /></Label>
               <Label t="Kuopat"><input className={input} inputMode="numeric" value={f.dimples} onChange={(e) => set("dimples", e.target.value)} placeholder="388" /></Label>
               {([["spin", "Spin", ["matala", "keskitaso", "korkea"]], ["launch", "Lentorata", ["matala", "keskitaso", "korkea"]], ["feel", "Tunne", ["pehmeä", "keskitaso", "kova"]]] as const).map(([k, t, opts]) => (
                 <Label key={k} t={t}>
