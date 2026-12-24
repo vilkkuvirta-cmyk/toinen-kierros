@@ -2,13 +2,20 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, Pause, Play } from "lucide-react";
-import { createScene, DURATION, STARTS, STILLS, type Scene } from "./scene";
+import { createScene, DURATION, SPEED, STARTS, STILLS, type Scene } from "./scene";
 
 const stepAt = (t: number) => STARTS.findLastIndex((s) => t >= s);
 const lengthOf = (i: number) => (STARTS[i + 1] ?? DURATION) - STARTS[i];
 
-/** Etusivun tarina: pallo lammesta takaisin peliin. `price` on halvin varastossa oleva 5A/4A-pallo. */
-export function BallStory({ price }: { price: string | null }) {
+const STEPS = [
+  ["Huti lampeen", "Yksi huono lyönti, ja hyvä pallo on pohjassa. Yleensä pallossa itsessään ei ole mitään vikaa."],
+  ["Ylös vedestä", "Golfpallo on muovia ja kumia. Kun se nostetaan ja pestään, se ei jää lampeen."],
+  ["Laadusta tinkimättä", "Jokainen pallo tarkastetaan käsin. 5A/4A on lähes uudenveroinen, eikä kuorta ole maalattu uudelleen."],
+  ["Takaisin peliin", "Sama malli, selvästi pienempi hinta kuin uutena. Säästyneillä euroilla pääsee vaikka ylimääräiselle kierrokselle."],
+] as const;
+
+/** Etusivun tarina: pallo lammesta takaisin peliin. */
+export function BallStory() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const bars = useRef<(HTMLSpanElement | null)[]>([]);
   const scene = useRef<Scene | null>(null);
@@ -17,13 +24,6 @@ export function BallStory({ price }: { price: string | null }) {
   const [step, setStep] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
-
-  const steps = [
-    ["Huti lampeen", "Yksi huono lyönti, ja hyvä pallo on pohjassa. Yleensä pallossa itsessään ei ole mitään vikaa."],
-    ["Ylös vedestä", "Golfpallo on muovia ja kumia. Kun se nostetaan ja pestään, se ei jää lampeen."],
-    ["Laadusta tinkimättä", "Jokainen pallo tarkastetaan käsin. 5A/4A on lähes uudenveroinen, eikä kuorta ole maalattu uudelleen."],
-    ["Takaisin peliin", `Sama malli, selvästi pienempi hinta kuin uutena.${price ? ` 5A/4A-pallot nyt alkaen ${price}/kpl.` : ""}`],
-  ];
 
   /** Piirtää nykyhetken ja päivittää edistymispalkit ilman Reactin uudelleenpiirtoa. */
   const render = useCallback(() => {
@@ -39,7 +39,7 @@ export function BallStory({ price }: { price: string | null }) {
   useEffect(() => {
     const el = canvas.current;
     if (!el) return;
-    const s = (scene.current = createScene(el, price));
+    const s = (scene.current = createScene(el));
     if (!s) return;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const applyMotion = () => {
@@ -63,7 +63,7 @@ export function BallStory({ price }: { price: string | null }) {
       s.dispose();
       scene.current = null;
     };
-  }, [price, render]);
+  }, [render]);
 
   // Animaatio pyörii vain, kun se näkyy ruudulla.
   useEffect(() => {
@@ -71,7 +71,7 @@ export function BallStory({ price }: { price: string | null }) {
     if (!el || paused || reduced) return;
     let frame = 0, last = 0;
     const tick = (now: number) => {
-      if (last) time.current = (time.current + Math.min(0.1, (now - last) / 1000)) % DURATION;
+      if (last) time.current = (time.current + Math.min(0.1, (now - last) / 1000) * SPEED) % DURATION;
       last = now;
       render();
       frame = requestAnimationFrame(tick);
@@ -120,14 +120,14 @@ export function BallStory({ price }: { price: string | null }) {
         <div className="lg:col-start-2 lg:row-start-2">
           {/* Puhelimessa: palkit ja yksi teksti kerrallaan */}
           <div className="grid grid-cols-4 gap-2 lg:hidden">
-            {steps.map(([title], i) => (
+            {STEPS.map(([title], i) => (
               <button key={title} type="button" onClick={() => go(i)} aria-label={`Vaihe ${i + 1}: ${title}`} aria-current={step === i ? "step" : undefined} className="py-4">
                 <span className="block h-1 overflow-hidden rounded-full bg-line"><span ref={(b) => { bars.current[i] = b; }} style={{ transform: "scaleX(0)" }} className="block h-full origin-left bg-ink" /></span>
               </button>
             ))}
           </div>
           <div className="grid lg:hidden">
-            {steps.map(([title, text], i) => (
+            {STEPS.map(([title, text], i) => (
               <div key={title} className={`col-start-1 row-start-1 transition-opacity duration-300 ${step === i ? "" : "invisible opacity-0"}`}>
                 <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
                 <p className="mt-1.5 max-w-lg leading-relaxed text-muted">{text}</p>
@@ -137,7 +137,7 @@ export function BallStory({ price }: { price: string | null }) {
 
           {/* Isolla näytöllä: kaikki vaiheet näkyvissä */}
           <ol className="hidden lg:block">
-            {steps.map(([title, text], i) => (
+            {STEPS.map(([title, text], i) => (
               <li key={title}>
                 <button type="button" onClick={() => go(i)} aria-current={step === i ? "step" : undefined} className={`block w-full py-2.5 text-left transition-opacity duration-300 ${step === i ? "" : "opacity-60 hover:opacity-90"}`}>
                   <span className="block h-0.5 overflow-hidden rounded-full bg-line"><span ref={(b) => { bars.current[i + STARTS.length] = b; }} style={{ transform: "scaleX(0)" }} className="block h-full origin-left bg-ink" /></span>

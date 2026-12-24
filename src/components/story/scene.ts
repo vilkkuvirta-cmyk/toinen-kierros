@@ -1,7 +1,9 @@
 import { createBall, type BallLook } from "./ball";
 
-/** Animaation pituus ja vaiheiden alkuhetket sekunteina. Kuva riippuu vain ajasta, joten mihin tahansa kohtaan voi hypätä. */
-export const DURATION = 22.8;
+/** Toistonopeus: vajaan 24 sekunnin tarina kestää katsojalle noin 17 sekuntia. */
+export const SPEED = 1.4;
+/** Animaation pituus ja vaiheiden alkuhetket sekunteina ennen nopeutusta. Kuva riippuu vain ajasta, joten mihin tahansa kohtaan voi hypätä. */
+export const DURATION = 23.8;
 export const STARTS = [0, 5, 10, 15] as const;
 /** Pysäytetyt kuvat niille, jotka ovat vähentäneet liikettä laitteensa asetuksista. */
 export const STILLS = [4.3, 8.2, 14.2, 21.4] as const;
@@ -92,7 +94,7 @@ function ballAt(t: number): Ball {
 
 export type Scene = { resize: (w: number, h: number, dpr: number) => void; draw: (t: number) => void; dispose: () => void };
 
-export function createScene(canvas: HTMLCanvasElement, price: string | null): Scene | null {
+export function createScene(canvas: HTMLCanvasElement): Scene | null {
   const c = canvas.getContext("2d");
   if (!c) return null;
   const css = getComputedStyle(canvas);
@@ -443,30 +445,18 @@ export function createScene(canvas: HTMLCanvasElement, price: string | null): Sc
       paintBall(b, t, -9);
       c.restore();
     }
-    // Hinta: ensin tiillä, lopuksi isona
-    if (price) {
-      const p = seg(t, 16.35, 16.8), gone = 1 - seg(t, HIT, HIT + 0.3);
-      if (p > 0 && gone > 0) {
-        c.save(); c.globalAlpha = clamp(p * 2) * gone; c.translate(TEE.x + 26, TEE.y - 96 + (1 - back(p)) * 24);
-        pill(0, 0, 44, "Laatu - 5A/4A", `600 21px ${sans}`, { bg: INK, fg: "#ffffff" });
-        c.restore();
-      }
-    }
-    const e = out(seg(t, DROP + 0.25, DROP + 0.95));
-    if (e > 0) {
-      c.save(); c.globalAlpha = e; c.translate(0, (1 - e) * 18); c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillStyle = INK;
-      if (price) {
-        const unit = "/pallo", small = `600 26px ${sans}`, big = `400 108px ${serif}`;
-        c.font = small; const uw = c.measureText(unit).width;
-        c.font = big; const pw = c.measureText(price).width, x = 390 - (pw + 8 + uw) / 2;
-        c.textAlign = "left";
-        c.fillText(price, x, 246);
-        c.font = small; c.fillText(unit, x + pw + 8, 246);
-        c.font = `600 22px ${sans}`; c.fillText("Laatu 5A/4A alkaen", x + 3, 148);
-      } else {
-        c.font = `400 78px ${serif}`; c.fillText("Uusi kierros", 372, 226);
-      }
+    const p = seg(t, 16.35, 16.8), gone = 1 - seg(t, HIT, HIT + 0.3);
+    if (p > 0 && gone > 0) {
+      c.save(); c.globalAlpha = clamp(p * 2) * gone; c.translate(TEE.x + 26, TEE.y - 96 + (1 - back(p)) * 24);
+      pill(0, 0, 44, "Laatu - 5A/4A", `600 21px ${sans}`, { bg: INK, fg: "#ffffff" });
       c.restore();
+    }
+    // Loppulause kahdessa osassa
+    c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillStyle = INK; c.font = `400 72px ${serif}`;
+    for (const [text, y, at] of [["Lähes kuin uusi.", 178, DROP + 0.2], ["Paitsi hinta.", 252, DROP + 0.85]] as const) {
+      const e = out(seg(t, at, at + 0.6));
+      if (e <= 0) continue;
+      c.save(); c.globalAlpha = e; c.fillText(text, CX, y + (1 - e) * 18); c.restore();
     }
   };
 
