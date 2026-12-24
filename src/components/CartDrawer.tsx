@@ -55,7 +55,7 @@ export function CartDrawer() {
               {lines.map((l) => (
                 <li key={l.variantId} className="flex gap-4 py-4">
                   <Link href={`/pallot/${l.slug}`} onClick={() => setOpen(false)} className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-soft grid place-items-center">
-                    {l.image ? <Image src={l.image} alt="" fill sizes="80px" className="object-cover" /> : <Ball grade={l.grade as Grade} size={60} />}
+                    {l.image ? <Image src={l.image} alt="" fill sizes="80px" className="object-contain p-1.5 mix-blend-multiply" /> : <Ball grade={l.grade as Grade} size={60} />}
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex justify-between gap-2">

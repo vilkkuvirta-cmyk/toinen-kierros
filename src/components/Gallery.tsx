@@ -17,8 +17,8 @@ export function Gallery({ product }: { product: Product }) {
       {imgs.length > 1 && (
         <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
           {imgs.map((src, n) => (
-            <button key={src} onClick={() => setI(n)} className={`relative size-20 shrink-0 overflow-hidden rounded-xl ring-2 transition ${n === i ? "ring-ink" : "ring-transparent opacity-70 hover:opacity-100"}`} aria-label={`Kuva ${n + 1}`}>
-              <Image src={src} alt="" fill sizes="80px" className="object-cover" />
+            <button key={src} onClick={() => setI(n)} className={`relative size-20 shrink-0 overflow-hidden rounded-xl bg-soft ring-2 transition ${n === i ? "ring-ink" : "ring-transparent opacity-70 hover:opacity-100"}`} aria-label={`Kuva ${n + 1}`}>
+              <Image src={src} alt="" fill sizes="80px" className="object-contain p-1.5 mix-blend-multiply" />
             </button>
           ))}
         </div>
