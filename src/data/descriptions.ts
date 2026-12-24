@@ -621,7 +621,7 @@ const TEXTS: Record<string, ReadyText> = {
   },
   "Wilson Staff|Model X": {
     "short": "Staff Modelin napakampi versio nopealle svingille.",
-    "description": "Tuttu kaava: X tarkoittaa napakampaa ja nopeampaa. Staff Model X on Wilsonin Tour-pallo pelaajalle, jolla mailanpään nopeutta riittää.\n\nNeljä kerrosta, ohut valettu uretaanikuori ja reilusti spinniä lyhytpeliin. Wilsonin oma kompressio on noin 100, eli kyse on oikeasti napakasta pallosta. Rauhallisemmalle svingille suosittelemme mieluummin Staff Modelia tai Triadia.",
+    "description": "Tuttu kaava: X tarkoittaa napakampaa ja nopeampaa. Staff Model X on Wilsonin Tour-pallo pelaajalle, jolla mailanpään nopeutta riittää.\n\nNeljä kerrosta, ohut valettu uretaanikuori ja reilusti spinniä lyhytpeliin. Wilsonin ilmoittama kompressio on noin 100, eli kyse on oikeasti napakasta pallosta. Rauhallisemmalle svingille suosittelemme mieluummin Staff Modelia tai Triadia.",
     "construction_pieces": 4,
     "cover_material": "Uretaani",
     "spin": "korkea",
@@ -761,7 +761,7 @@ const TEXTS: Record<string, ReadyText> = {
   },
   "Vice|Vice Pro Plus": {
     "short": "Vicen kovin Tour-pallo. Neljä kerrosta nopealle svingille.",
-    "description": "Pro Plus on Vicen vastine Pro V1x:n tyyppisille palloille. Se on nelikerroksinen, tuntumaltaan napakka ja tehty pelaajalle, jolla on vauhtia svingissä.\n\nUretaanikuori tuo spinniä wedgeihin, ja ylimääräinen kerros pitää pitkät lyönnit kurissa. Vicen oma kompressio on 100, joten rauhallisemmalle svingille suosittelemme mieluummin tavallista Prota tai Pro Airia.",
+    "description": "Pro Plus on Vicen vastine Pro V1x:n tyyppisille palloille. Se on nelikerroksinen, tuntumaltaan napakka ja tehty pelaajalle, jolla on vauhtia svingissä.\n\nUretaanikuori tuo spinniä wedgeihin, ja ylimääräinen kerros pitää pitkät lyönnit kurissa. Vicen ilmoittama kompressio on 100, joten rauhallisemmalle svingille suosittelemme mieluummin tavallista Prota tai Pro Airia.",
     "construction_pieces": 4,
     "cover_material": "Uretaani",
     "spin": "korkea",

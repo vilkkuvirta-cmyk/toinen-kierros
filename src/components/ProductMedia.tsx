@@ -9,7 +9,7 @@ export function ProductMedia({ product, index = 0, priority = false, sizes = "(m
   return (
     <div className={`relative aspect-square overflow-hidden ${dark ? "bg-ink" : "bg-soft"}`}>
       {src ? (
-        <Image src={src} alt={product.name} fill sizes={sizes} preload={priority} className="object-cover grayscale-[15%]" />
+        <Image src={src} alt={product.name} fill sizes={sizes} preload={priority} className="object-cover" />
       ) : (
         <ProductBall grade={product.grade} model={product.model} color={product.color} />
       )}
