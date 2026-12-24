@@ -5,6 +5,8 @@ import { productsInCategory } from "@/lib/sorting";
 import { ProductCard } from "@/components/ProductCard";
 import { Ball } from "@/components/Ball";
 import { Faq } from "@/components/Faq";
+import { BallStory } from "@/components/story/BallStory";
+import { euro, perBall } from "@/lib/format";
 import { GRADES, GRADE_ORDER } from "@/lib/grades";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +21,11 @@ export default async function Home() {
     .filter((c) => !c.is_all)
     .map((c) => ({ ...c, count: links.filter((l) => l.category_id === c.id && visible.has(l.product_id)).length }))
     .filter((c) => c.count > 0);
+  // Animaation hinta: halvin 5A/4A-pallo, jonka voi juuri nyt ostaa.
+  const mintPrices = products
+    .filter((p) => p.grade === "mint")
+    .flatMap((p) => p.variants.filter((v) => v.stock > 0 && v.price_cents > 0).map((v) => perBall(v.price_cents, v.pack_size)));
+  const mintFrom = mintPrices.length ? euro(Math.min(...mintPrices)) : null;
 
   return (
     <>
@@ -64,6 +71,8 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      <BallStory price={mintFrom} />
 
       {/* Suositut */}
       <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-6">
