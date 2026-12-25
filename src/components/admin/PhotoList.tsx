@@ -1,9 +1,9 @@
 "use client";
 import { useMemo, useOptimistic, useState, useTransition } from "react";
-import { Search } from "lucide-react";
+import { Loader2, Search, Sparkles } from "lucide-react";
 import { saveImages } from "@/app/admin/actions";
 import { GradeBadge } from "@/components/GradeBadge";
-import { uploadImages } from "@/lib/upload";
+import { fitImages, uploadImages } from "@/lib/upload";
 import type { Category, Grade } from "@/lib/types";
 import { ImageStrip } from "./ImageStrip";
 
@@ -32,6 +32,7 @@ export function PhotoList({ groups, categories, initialQuery }: { groups: PhotoG
         <div className="flex justify-between text-sm font-medium"><span>Kuvattu {done} / {groups.length} mallia</span><span className="tabular-nums text-muted">{groups.length ? Math.round((done / groups.length) * 100) : 0} %</span></div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-green-500 transition-all" style={{ width: `${groups.length ? (done / groups.length) * 100 : 0}%` }} /></div>
       </div>
+      <FitAll groups={groups.filter((g) => g.images.length)} />
       <label className="relative block">
         <Search className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Hae mallia, esim. prov1 2023" aria-label="Hae mallia" className="h-12 w-full rounded-2xl border border-line bg-white pl-11 pr-4 text-base outline-none focus:border-ink" />
@@ -47,6 +48,43 @@ export function PhotoList({ groups, categories, initialQuery }: { groups: PhotoG
         {shown.map((g) => <Group key={g.ids.join()} group={g} onTouch={() => setTouched((t) => [...t, ...g.ids])} />)}
       </div>
       {!shown.length && <p className="py-12 text-center text-muted">{missing && !q && !cat ? "Kaikilla malleilla on kuva." : "Ei malleja näillä rajauksilla."}</p>}
+    </div>
+  );
+}
+
+/** Sovittaa kaikki jo lisätyt kuvat samaan kokoon ja sävyyn. */
+function FitAll({ groups }: { groups: PhotoGroup[] }) {
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  if (!groups.length) return null;
+
+  const run = async () => {
+    setBusy(true);
+    let models = 0;
+    const failed: string[] = [];
+    for (const [i, g] of groups.entries()) {
+      setMsg(`Sovitetaan ${i + 1} / ${groups.length}…`);
+      try {
+        const { urls, changed } = await fitImages(g.images, `${g.brand} ${g.name}`);
+        if (!changed) continue;
+        const r = await saveImages(g.ids, urls);
+        if (r.ok) models++;
+        else failed.push(g.name);
+      } catch {
+        failed.push(g.name);
+      }
+    }
+    setMsg([models ? `Sovitettu ${models} ${models === 1 ? "malli" : "mallia"}.` : failed.length ? "" : "Kaikki kuvat olivat jo kunnossa.", failed.length ? `Ei onnistunut: ${failed.join(", ")}.` : ""].filter(Boolean).join(" "));
+    setBusy(false);
+  };
+
+  return (
+    <div className="rounded-2xl bg-white p-4">
+      <p className="text-sm text-muted">Uudet kuvat sovitetaan automaattisesti: pallo keskelle, samaan kokoon ja ilman varjoa. Kuvassa pitää olla yksi pallo valkoisella taustalla.</p>
+      <button type="button" disabled={busy} onClick={run} className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-line text-sm font-semibold disabled:opacity-50 sm:w-auto sm:px-6">
+        {busy ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />} Sovita jo lisätyt kuvat
+      </button>
+      {msg && <p role="status" className="mt-2 text-sm font-medium">{msg}</p>}
     </div>
   );
 }
