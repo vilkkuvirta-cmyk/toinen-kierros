@@ -15,7 +15,7 @@ export interface ReadyText {
 export const readyText = (p: { brand: string; model: string }): ReadyText | null => TEXTS[`${p.brand}|${p.model}`] ?? null;
 
 const TEXTS: Record<string, ReadyText> = {
-  "Titleist|ProV1 2025": {
+  "Titleist|ProV1 2025-2026": {
     "short": "Maailman tunnetuimman golfpallon uusi versio: vauhtia draiviin ja lisää spinniä rautalyönteihin.",
     "description": "Pro V1 on se pallo, johon kaikkia muita verrataan. PGA Tourilla Titleist on ylivoimaisesti pelatuin pallomerkki, ja Pro V1 on iso syy siihen. Vuoden 2025 mallissa ydin meni uusiksi: pallo lähtee mailasta hieman nopeammin ja ottaa raudoilla ja wedgeillä enemmän spinniä.\n\nRakenteeltaan se on kolmikerroksinen, ja pinnassa on ohut, pehmeä uretaanikuori. Käytännössä pallo lentää keskikorkealla, tuntuu pehmeältä ja pysähtyy griinille, kun osut siihen kunnolla. Sopii melkein kaikille, jotka haluavat yhden pallon koko kierrokselle.",
     "construction_pieces": 3,
@@ -24,7 +24,7 @@ const TEXTS: Record<string, ReadyText> = {
     "launch": "keskitaso",
     "feel": "pehmeä"
   },
-  "Titleist|ProV1 2023": {
+  "Titleist|ProV1 2023-2024": {
     "short": "Tourin luottopallo, joka tekee kaiken hyvin: pitkä, pehmeä ja pysähtyy griinille.",
     "description": "Jos et tiedä minkä pallon valitsisit, Pro V1 on harvoin väärä vastaus. Se on ammattilaisten kestosuosikki ja monen klubipelaajan haavepallo. Vuoden 2023 mallissa ytimeen tuli uusi rakenne, joka kovenee reunaa kohti. Suomeksi: vähemmän turhaa spinniä draiviin, enemmän kontrollia lyhyisiin lyönteihin.\n\nPallossa on kolme kerrosta ja pehmeä uretaanikuori. Lentorata on keskikorkea ja tuntuma pehmeä myös putatessa. Chipit ja pitchit saa pysähtymään tavalla, johon perus distance-pallo ei pysty.",
     "construction_pieces": 3,
@@ -42,7 +42,7 @@ const TEXTS: Record<string, ReadyText> = {
     "launch": "keskitaso",
     "feel": "pehmeä"
   },
-  "Titleist|ProV1X 2025": {
+  "Titleist|ProV1X 2025-2026": {
     "short": "Pro V1:n korkealta lentävä sisarmalli: enemmän spinniä ja hieman napakampi tuntuma.",
     "description": "Pro V1x on niille, joiden mielestä Pro V1 lentää aavistuksen matalalta. Se nousee korkeammalle, spinnaa täysissä lyönneissä enemmän ja tuntuu mailassa vähän napakammalta. Vuoden 2025 mallissa kaksiosainen ydin uudistui, ja tuloksena on lisää vauhtia ja spinniä lähestymisiin.\n\nKerroksia on neljä, siis yksi enemmän kuin tavallisessa Pro V1:ssä. Uretaanikuori pitää huolen, että wedgellä saa pallon pysähtymään. Sopii varsinkin pelaajalle, joka haluaa pallon laskeutuvan griinille jyrkästi eikä vierivän siitä yli.",
     "construction_pieces": 4,
@@ -51,7 +51,7 @@ const TEXTS: Record<string, ReadyText> = {
     "launch": "korkea",
     "feel": "keskitaso"
   },
-  "Titleist|ProV1X 2023": {
+  "Titleist|ProV1X 2023-2024": {
     "short": "Korkea lento ja nopea pysähdys. Tour-tason pallo pelaajalle, joka haluaa hyökätä lipulle.",
     "description": "Pro V1 vai Pro V1x? Nyrkkisääntö on helppo: x lentää korkeammalla, spinnaa enemmän ja tuntuu hieman kovemmalta. Molempia näkee Tourilla jatkuvasti, joten kyse on enemmän mausta kuin paremmuudesta.\n\nTässä mallissa on neljä kerrosta ja kaksiosainen ydin, jonka päällä on pehmeä uretaanikuori. Jos lyöntisi jäävät matalaksi tai pallo tuppaa rullaamaan griiniltä yli, tätä kannattaa kokeilla.",
     "construction_pieces": 4,
@@ -529,7 +529,7 @@ const TEXTS: Record<string, ReadyText> = {
     "launch": "keskitaso",
     "feel": "pehmeä"
   },
-  "TaylorMade|TP5 2024": {
+  "TaylorMade|TP5 2024-2025": {
     "short": "Viisikerroksinen Tour-pallo pehmeällä tuntumalla. Pro V1:n kovimpia haastajia.",
     "description": "Jos haluat joskus kokeilla jotain muuta kuin Pro V1:tä, TP5 on hyvä paikka aloittaa. Pallo on pehmeä, spinnaa lyhytpelissä reilusti ja on silti tiillä nopea.\n\nSalaisuus on viisi kerrosta, joiden päällä on valettu uretaanikuori. Vuoden 2024 mallissa ydintä uudistettiin niin, että osumasta tuli pehmeämmän kuuloinen. Sopii monenlaiselle pelaajalle, kunhan svingissä on vähän vauhtia.",
     "construction_pieces": 5,
@@ -565,7 +565,7 @@ const TEXTS: Record<string, ReadyText> = {
     "launch": "korkea",
     "feel": "keskitaso"
   },
-  "TaylorMade|TP5X 2024": {
+  "TaylorMade|TP5X 2024-2025": {
     "short": "Nopea, napakka ja pitkä. Tour-pallo pelaajalle, joka tykkää lyödä draiveria.",
     "description": "TP5x on kaksikon pituusmies. Se on napakampi kuin TP5 ja lähtee mailasta lujaa, eikä spinniä kerry pitkiin lyönteihin turhaan.\n\nViisikerroksinen rakenne ja uretaanikuori takaavat, että lyhytpeli pysyy mukana. Jos svingisi on nopea ja pidät napakasta osumasta, tämä kannattaa valita ennen tavallista TP5:tä.",
     "construction_pieces": 5,
